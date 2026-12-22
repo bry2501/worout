@@ -18,9 +18,9 @@ Decline push-ups | 1186 | 35 | r clip=1189
 Heavy pants | 1256 | 44 | w clip=1257
 Water break | 1302 | 47 | break
 Diamond push-ups | 1396 | 60 | r clip=1423
-Lawnmowers | 1478 | 32+32 | w clip=1481
+Lawnmowers | 1478 | 32+32 | w clip=1516
 Dive-bomber push-ups | 1588 | 60 | r clip=1621
-Back flys | 1692 | 40 | w clip=1693
+Back flys | 1692 | 40 | w clip=1700
 Water break | 1738 | 64 | break
 Wide front pull-ups | 1838 | 45 | r
 Standard push-ups | 1908 | 62 | r
@@ -76,7 +76,7 @@ Squat jacks | 2408 | 30
 Military march | 2454 | 60
 Water break | 2518 | 27 | break
 Run squat 180 jump switches | 2554 | 30 | clip=2554
-Lateral leapfrog squats | 2598 | 30 | clip=2616
+Lateral leapfrog squats | 2598 | 30 | clip=2598
 Monster truck tires | 2644 | 30 | clip=2653
 Hot foot | 2686 | 60 | clip=2707
 Run squat 180 jump switches | 2762 | 30
@@ -104,8 +104,8 @@ Deep swimmer's presses | 1394 | 55 | w
 Full supination concentration curls | 1466 | 60 | w
 Chair dips | 1554 | 36 | r
 Ballistic stretch | 1594 | 30 | break
-Upright rows | 1696 | 44 | w clip=1705
-Static arm curls | 1780 | 65 | w clip=1812
+Upright rows | 1696 | 44 | w clip=1697
+Static arm curls | 1780 | 65 | w clip=1783
 Flip-grip twist tricep kickbacks | 1890 | 48 | w clip=1897
 Upright rows | 1966 | 50 | w
 Static arm curls | 2048 | 33 | w
@@ -130,51 +130,51 @@ Mountain pose | 150 | 10 | clip=151
 Wide-leg hamstring stretch | 164 | 40 | clip=174
 Wide bent torso twist | 210 | 90 | clip=262
 Split-leg hamstring stretch | 310 | 225 | clip=326
-Standing side stretch | 436 | 40+25 | clip=451
+Standing side stretch | 436 | 40+25 | clip=453
 Astanga sun salutations | 526 | 230 | clip=575
 Runner's pose | 828 | 110 | clip=869
 Crescent pose | 972 | 25+23 | clip=971
 Warrior one | 1060 | 27+27 | clip=1083
-Warrior two | 1178 | 30+20 | clip=1217
-Reverse warrior | 1312 | 25+17 | clip=1355
-Triangle pose | 1454 | 30+23 | clip=1527
+Warrior two | 1178 | 30+20 | clip=1221
+Reverse warrior | 1312 | 25+17 | clip=1350
+Triangle pose | 1454 | 30+23 | clip=1509
 Twisting triangle pose | 1686 | 23+24 | clip=1767
 Chair pose | 1888 | 25 | clip=1915
 Twisting chair pose | 1948 | 18+20 | clip=1957
-Downward dog with leg raise | 2036 | 20 | clip=2083
-Right angle pose | 2114 | 10 | clip=2173
-Extended right angle pose | 2186 | 10 | clip=2173
-Right angle pose & grab | 2208 | 25 | clip=2211
+Downward dog with leg raise | 2036 | 20 | clip=2085
+Right angle pose | 2114 | 10 | clip=2166
+Extended right angle pose | 2186 | 10 | clip=2190
+Right angle pose & grab | 2208 | 25 | clip=2218
 Downward dog with leg raise, other side | 2238 | 18 | clip=2273
 Right angle pose, other side | 2302 | 10 | clip=2319
 Right angle pose & grab, other side | 2338 | 20 | clip=2355
-Prayer twist | 2388 | 30 | clip=2451
+Prayer twist | 2388 | 30 | clip=2434
 Side arm balance | 2482 | 20 | clip=2487
-Prayer twist, other side | 2508 | 25 | clip=2551
-Side arm balance, other side | 2576 | 25 | clip=2583
+Prayer twist, other side | 2508 | 25 | clip=2558
+Side arm balance, other side | 2576 | 25 | clip=2584
 Warrior three | 2616 | 20 | clip=2655
 Standing splits | 2686 | 30 | clip=2689
 Half moon | 2724 | 25 | clip=2725
 Twisting half moon | 2754 | 20 | clip=2761
-Half moon, other side | 2842 | 20 | clip=2907
-Twisting half moon, other side | 2932 | 20 | clip=2932
-Last vinyasa | 2964 | 30 | clip=3091
+Half moon, other side | 2842 | 20 | clip=2912
+Twisting half moon, other side | 2932 | 20 | clip=2951
+Last vinyasa | 2964 | 30 | clip=2968
 Royal dancer | 3180 | 30+30 | clip=3195
 Standing leg extensions | 3278 | 30+30 | clip=3352
 Crane | 3424 | 60 | clip=3469
 Seated spinal stretch | 3564 | 30+30 | clip=3577
 Cat stretch | 3672 | 50 | clip=3709
 Bridge or wheel | 3856 | 25+65 | clip=3883
-Plough to shoulder stand | 4014 | 110 | clip=4065
+Plough to shoulder stand | 4014 | 110 | clip=4036
 Cobbler pose | 4230 | 60 | clip=4279
-One-legged hamstring stretch | 4330 | 45+45 | clip=4371
+One-legged hamstring stretch | 4330 | 45+45 | clip=4354
 Two-legged hamstring stretch | 4482 | 45+30+30 | clip=4511
 Half boat | 4644 | 30+30 | clip=4653
 Open scissors | 4716 | 30+30 | clip=4731
-Torso twist hold | 4794 | 30+30 | clip=4811
-Deep torso twist hold | 4878 | 30+30 | clip=4885
+Torso twist hold | 4794 | 30+30 | clip=4838
+Deep torso twist hold | 4878 | 30+30 | clip=4913
 Touch the sky | 4952 | 60 | clip=4977
-Side twist | 5030 | 25+25 | clip=5053
+Side twist | 5030 | 25+25 | clip=5086
 Glute stretch | 5132 | 30+30 | clip=5141
 Happy baby | 5214 | 30 | clip=5223
 Child's pose | 5254 | 55 | clip=5275
@@ -183,20 +183,20 @@ Fetus pose | 5430 | 20 | clip=5437
 Lotus meditation pose | 5472 | 95 | clip=5537
 ## lb | Legs & Back | P90X 05 - Legs & Back | pull-up bar, chair, weights
 Warm-up | 50 | 600 | clip=95 shared
-Balance lunges | 672 | 102 | clip=724
+Balance lunges | 672 | 102 | clip=709
 Calf-raise squats | 814 | 78 | w clip=819
 Reverse grip chin-ups | 930 | 41 | r clip=935
 Super skaters | 998 | 53+53 | clip=1000
 Wall squats | 1134 | 90 | clip=1151
-Wide front pull-ups | 1250 | 55 | r clip=1265
+Wide front pull-ups | 1250 | 55 | r clip=1278
 Step-back lunges | 1332 | 102 | w clip=1351
-Alternating side lunges | 1450 | 82 | w clip=1465
-Closed grip overhand pull-ups | 1560 | 44 | r clip=1577
+Alternating side lunges | 1450 | 82 | w clip=1512
+Closed grip overhand pull-ups | 1560 | 44 | r clip=1582
 Single-leg wall squats | 1644 | 61 | clip=1653
-Deadlift squats | 1728 | 106 | w clip=1769
-Switch grip pull-ups | 1850 | 59 | r clip=1877
+Deadlift squats | 1728 | 106 | w clip=1747
+Switch grip pull-ups | 1850 | 59 | r clip=1869
 Water break | 1912 | 60 | break
-Three-way lunges | 2002 | 120 | clip=2047
+Three-way lunges | 2002 | 120 | clip=2030
 Sneaky lunges | 2126 | 152 | clip=2147
 Reverse grip chin-ups | 2322 | 39 | r
 Chair salutations | 2382 | 86 | clip=2406
@@ -214,7 +214,7 @@ Twist & pivot | 782 | 25r/s | clip=799
 Twist & pivot with hook & uppercut | 852 | 25r/s | clip=869
 Jabs | 916 | 30r/s | clip=928
 Jab / cross | 982 | 25r/s | clip=1009
-Jab / cross / hook | 1048 | 25r/s | clip=1090
+Jab / cross / hook | 1048 | 25r/s | clip=1098
 Jab / cross / hook / uppercut | 1160 | 25r/s | clip=1182
 Break | 1276 | 77 | break
 Step drag punch high & low | 1362 | 30r/s | clip=1389
@@ -222,12 +222,12 @@ Jab / cross switch | 1468 | 20r | clip=1475
 Hook / uppercut switch | 1504 | 20r | clip=1506
 Knee kicks | 1546 | 25r/s | clip=1553
 Ball kicks | 1630 | 30r/s | clip=1642
-Side kicks | 1754 | 30r/s | clip=1756
+Side kicks | 1754 | 30r/s | clip=1775
 Break | 1872 | 105 | break
 Back kicks | 1992 | 25r/s | clip=2019
 Three-direction kicks | 2080 | 8r/s | clip=2107
 High sword / low hammer | 2156 | 15r/s | clip=2183
-Step drag claw / low punch | 2222 | 25r/s | clip=2264
+Step drag claw / low punch | 2222 | 25r/s | clip=2259
 Break | 2296 | 97 | break
 High blocks | 2412 | 30r | clip=2434
 Inward blocks | 2466 | 30r | clip=2488
@@ -236,10 +236,10 @@ Downward blocks | 2566 | 30r | clip=2583
 Star blocks | 2632 | 16r | clip=2639
 Break | 2676 | 111 | break
 High block / low punch | 2800 | 25r/s | clip=2827
-Knee / back kick | 2882 | 15r/s | clip=2909
-Back knuckle / ball kick / back kick | 2976 | 10r/s | clip=2993
+Knee / back kick | 2882 | 15r/s | clip=2911
+Back knuckle / ball kick / back kick | 2976 | 10r/s | clip=2995
 Hook / uppercut / low side kick | 3070 | 10r/s | clip=3102
-Elbow series | 3144 | 30r | clip=3146
+Elbow series | 3144 | 30r | clip=3180
 Vertical punches | 3226 | 50r | clip=3248
 Cool down | 3310 | 278 | clip=3415 shared
 ## xs | X Stretch | P90X 07 - X Stretch | mat, blocks
@@ -251,7 +251,7 @@ Chest, back & shoulder stretch | 552 | 29 | clip=552
 Topas shoulder stretch | 586 | 44 | clip=591
 Wrist & forearm flexor stretch | 648 | 40+26 | clip=653
 Dreya forearm stretch | 760 | 60 | clip=769
-Arm circles | 838 | 88 | clip=844
+Arm circles | 838 | 88 | clip=881
 Shoulder & tricep stretch | 940 | 23+21+19+17 | clip=943
 Ballistic stretches | 1058 | 95 | clip=1105
 Standing side stretch | 1156 | 90 | clip=1173
@@ -280,12 +280,12 @@ Warm-up | 45 | 388 | clip=138 shared
 Ballistic stretch | 435 | 209 | clip=492 shared
 Stacked foot / staggered hands push-ups | 668 | 64 | clip=672
 Banana rolls | 744 | 119 | clip=753
-Leaning crescent lunges | 880 | 132 | w clip=961
+Leaning crescent lunges | 880 | 132 | w clip=905
 Squat run | 1032 | 60 | w clip=1041
 Sphinx push-ups | 1120 | 38 | clip=1125
 Bow to boat | 1182 | 108 | clip=1203
 Low lateral skaters | 1312 | 73 | clip=1317
-Lunge & reach | 1404 | 31+31+31+31 | w clip=1413
+Lunge & reach | 1404 | 31+31+31+31 | w clip=1415
 Water break | 1544 | 42 | break
 Prison cell push-ups | 1598 | 87 | clip=1613
 Side hip raises | 1726 | 35+41 | clip=1729
@@ -296,8 +296,8 @@ Superman banana | 2162 | 60 | clip=2177
 Lunge, kickback, curl, press | 2278 | 199 | w clip=2287
 Towel hoppers | 2506 | 60 | clip=2509
 Water break | 2570 | 44 | break
-Reach high & under push-ups | 2652 | 69 | w clip=2712
-Steam engine | 2740 | 84 | clip=2782
+Reach high & under push-ups | 2652 | 69 | w clip=2664
+Steam engine | 2740 | 84 | clip=2783
 Dreya roll | 2850 | 61 | clip=2853
 Plank to chaturanga iso | 2944 | 64 | clip=2983
 Halfback | 3022 | 60 | clip=3043
@@ -318,12 +318,12 @@ Two-twitch speed push-ups | 1616 | 103 | r clip=1624
 Y-presses | 1764 | 39 | w clip=1765
 Lying tricep extensions | 1836 | 53 | w clip=1843
 Water break | 1894 | 53 | break
-Side-to-side push-ups | 1972 | 55 | r clip=1999
+Side-to-side push-ups | 1972 | 55 | r clip=2013
 Pour flys | 2052 | 63 | w clip=2098
 Side-leaning tricep extensions | 2146 | 33+37 | w clip=2149
 One-arm push-ups | 2264 | 46 | r clip=2266
 Weighted circles | 2334 | 69 | w clip=2338
-Throw the bomb | 2454 | 68 | w clip=2465
+Throw the bomb | 2454 | 68 | w clip=2490
 Clap or plyo push-ups | 2570 | 29 | r clip=2576
 Slo-mo throws | 2630 | 77 | w clip=2651
 Front-to-back tricep extensions | 2744 | 82 | w clip=2750
@@ -333,29 +333,29 @@ Dumbbell cross-body blows | 3106 | 57 | w clip=3127
 Cool down | 3198 | 215 | clip=3255 shared
 ## bb | Back & Biceps | P90X 10 - Back & Biceps | pull-up bar, weights, towel
 Warm-up | 50 | 545 | clip=119 shared
-Wide front pull-ups | 628 | 55 | r clip=643
+Wide front pull-ups | 628 | 55 | r clip=641
 Lawnmowers | 706 | 31+32 | w clip=712
 Twenty-ones | 800 | 57 | w clip=821
 One-arm cross-body curls | 880 | 80 | w clip=893
 Switch grip pull-ups | 978 | 59 | r clip=987
-Elbows-out lawnmowers | 1060 | 31+33 | w clip=1060
+Elbows-out lawnmowers | 1060 | 31+33 | w clip=1111
 Standing bicep curls | 1156 | 49 | w clip=1158
 One-arm concentration curls | 1222 | 43+44 | w clip=1227
-Corn cob pull-ups | 1356 | 61 | r clip=1365
+Corn cob pull-ups | 1356 | 61 | r clip=1367
 Reverse grip bent-over rows | 1460 | 31 | w clip=1463
 Open arm curls | 1530 | 53 | w clip=1532
 Static arm curls | 1624 | 58 | w clip=1627
 Water break | 1686 | 42 | break
 Towel pull-ups | 1764 | 50 | r clip=1781
 Congdon locomotives | 1840 | 35 | w clip=1846
-Crouching Cohen curls | 1912 | 48 | w clip=1924
-One-arm corkscrew curls | 2020 | 93 | w clip=2047
+Crouching Cohen curls | 1912 | 48 | w clip=1957
+One-arm corkscrew curls | 2020 | 93 | w clip=2092
 Chin-ups | 2138 | 53 | r clip=2150
-Seated bent-over back flys | 2246 | 41 | w clip=2247
-Curl-up / hammer downs | 2320 | 58 | w clip=2329
+Seated bent-over back flys | 2246 | 41 | w clip=2253
+Curl-up / hammer downs | 2320 | 58 | w clip=2362
 Hammer curls | 2400 | 44 | w clip=2421
 Max rep pull-ups | 2476 | 56 | r clip=2479
-Superman | 2576 | 72 | clip=2605
+Superman | 2576 | 72 | clip=2635
 In-out hammer curls | 2690 | 97 | w clip=2767
 Strip-set curls | 2842 | 24+31+25+21 | w clip=2848
 Cool down | 3028 | 133 | clip=3073 shared
@@ -376,7 +376,7 @@ Cool down & stretch | 952 | 51 | clip=964
 March in place | 56 | 45 | clip=66
 Jog in place | 101 | 50 | clip=128
 Jumping jacks | 152 | 25 | clip=154
-Run lunges | 177 | 26 | clip=178
+Run lunges | 177 | 26 | clip=195
 Head rolls | 205 | 40 | clip=213
 Big arm sweeps, wide stance | 249 | 22 | clip=259
 Wide squat, open the arms | 272 | 24 | clip=273

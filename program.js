@@ -124,7 +124,7 @@ const WORKOUTS = {
     {"n": "Cool down", "t": [209], "c": 16, "shared": 1}
   ]},
   yoga: {...{"title": "Yoga X", "gear": "mat, blocks", "clips": 55, "about": "About 90 minutes. The first half is flowing and hard, then balance, then floor stretches. Breathe through your nose and use blocks if you can't reach."}, moves: [
-    {"n": "Mountain pose", "t": [10], "c": 0, "how": "Stand tall, feet together, shoulders relaxed. Settle your breathing."},
+    {"n": "Mountain pose", "t": [10], "c": 0, "how": "Step your feet wide, toes forward. Reach both arms straight up and breathe in, then open them out to the sides as you start to fold."},
     {"n": "Wide-leg hamstring stretch", "t": [40], "c": 1, "how": "Feet wide, legs straight. Fold forward from the hips and let your head hang."},
     {"n": "Wide bent torso twist", "t": [90], "c": 2, "how": "Feet wide, folded forward, one hand on the floor. Reach the other arm to the ceiling and look up. Then switch."},
     {"n": "Split-leg hamstring stretch", "t": [225], "c": 3, "how": "Stand with one foot well in front of the other, both legs straight. Fold over the front leg. Then switch."},

@@ -19,6 +19,8 @@ const titleOf = ids => ids[0] === 'rest' ? 'Rest or X Stretch' : ids.map(i => WO
 const KEY = 'classic-13wk';
 let store = { meta: { cur: 1, u: 0 } };            // meta, day-1 .. day-91
 try { store = { ...store, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
+let base = {};                                     // u of the account's copy each doc was last level with
+try { base = JSON.parse(localStorage.getItem(KEY + '-base') || '{}'); } catch {}
 let remote = null;
 const pending = new Set();
 let busy = false;
@@ -31,20 +33,30 @@ function put(id, data) {
   clearTimeout(put.t);
   put.t = setTimeout(flush, 700);
 }
-function persist() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} }
+function persist() { try { localStorage.setItem(KEY, JSON.stringify(store)); localStorage.setItem(KEY + '-base', JSON.stringify(base)); } catch {} }
 async function flush() {
   if (!remote || busy) return;
   busy = true;
   for (const id of [...pending]) {
+    const was = base[id];
     pending.delete(id);
-    try { await remote.doc(id).set(store[id]); }
+    base[id] = store[id].u;
+    try { await remote.doc(id).set(store[id]); persist(); }
     catch (e) {
+      base[id] = was; pending.add(id);
       if (e?.code !== 'unavailable') { busy = false; return; }
-      pending.add(id); setTimeout(flush, 5000); break;
+      setTimeout(flush, 5000); break;
     }
   }
   busy = false;
   if (pending.size && !flush.wait) { flush.wait = setTimeout(() => { flush.wait = 0; flush(); }, 1000); }
+}
+/* changed here and in the account since they were last level: keep the work from both */
+function merge(id, theirs, mine) {
+  if (id === 'meta') return { ...theirs, ...mine, cur: Math.max(theirs.cur || 1, mine.cur || 1) };
+  const log = { ...theirs.log };
+  for (const k in mine.log) log[k] = { ...log[k], ...mine.log[k] };
+  return { ...theirs, ...mine, done: { ...theirs.done, ...mine.done }, log };
 }
 async function connect() {
   const [db, user] = await Promise.all([window.claude?.use?.('db'), window.claude?.use?.('user')]);
@@ -55,16 +67,21 @@ async function connect() {
     let changed = false;
     const seen = {};
     for (const d of snap.docs) {
-      const body = d.data();
-      seen[d.id] = body.u;
-      if ((body.u || 0) > (store[d.id]?.u || 0)) { store[d.id] = structuredClone(body); changed = true; }
+      const body = structuredClone(d.data()), id = d.id, u = body.u || 0, mine = store[id]?.u || 0;
+      seen[id] = u;
+      if (u < (base[id] || 0)) continue;           // an older copy than one already dealt with
+      if (mine && mine !== u && mine !== base[id] && u !== base[id]) {
+        store[id] = { ...merge(id, body, store[id]), u: Date.now() };
+        pending.add(id); changed = true;
+      } else if (u > mine) { store[id] = body; changed = true; }
+      base[id] = u;
     }
     if (changed) { persist(); if (!view.contains(document.activeElement) || document.activeElement.tagName !== 'INPUT') render(); }
     if (!snap.metadata.fromCache && !remote) {     // first confirmed read: send up anything newer here
       remote = col;
       for (const k in store) if ((store[k].u || 0) > (seen[k] || 0)) pending.add(k);
-      flush();
     }
+    if (remote && pending.size) flush();
   }, () => { remote = null; });
 }
 
@@ -128,7 +145,7 @@ function suggest(m, n) {
   const p = pref(), b = basis(n, m), r = num(b?.l.r), start = START[m.kind][p.level], each = m.each ? ' ' + m.each : '';
   if (m.log === 'r') {
     const aim = !r ? start : b.today ? Math.max(1, Math.round(r * .8)) : r + (r >= 20 ? 2 : 1);
-    return { reps: aim, short: `aim for ${aim}`, text: `Aim for ${aim} reps${each}`,
+    return { reps: aim, short: `aim for ${aim} reps`, text: `Aim for ${aim} reps${each}`,
       why: !r ? 'A starting guess. Do what you can with good form and log it.' : b.today ? `You did ${r} earlier today, so a few less is normal.` : `You did ${r} last time.` };
   }
   const [lo, hi] = m.aim === undefined ? GOALS[p.goal] : [m.aim, m.aim], timed = m.aim === 0;
@@ -279,7 +296,11 @@ function redraw(...keys) {
   const next = work.find(m => !done[m.key])?.key;
   for (const key of new Set(keys)) {
     const li = view.querySelector(`li[data-key="${key}"]`), m = moves.find(x => x.key === key);
-    if (li && m) li.outerHTML = rowHTML(m, n, next);
+    if (!li || !m) continue;
+    if (document.activeElement.tagName === 'INPUT' && li.contains(document.activeElement)) {  // don't close the keyboard mid-typing
+      li.classList.toggle('done', !!done[key]);
+      li.querySelector('.tick').setAttribute('aria-pressed', !!done[key]);
+    } else li.outerHTML = rowHTML(m, n, next);
   }
   view.querySelectorAll('li[data-key]').forEach(li => li.classList.toggle('next', li.dataset.key === next));
   const c = work.filter(m => done[m.key]).length;

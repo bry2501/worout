@@ -1,7 +1,7 @@
 :root{color-scheme:light dark;
   --bg:light-dark(#fff,#15191d);--ink:light-dark(#14181b,#f1f3f4);--soft:light-dark(#5a636a,#a3adb5);
   --line:light-dark(#dfe3e6,#2c3339);--panel:light-dark(#eef1f3,#1f252a);
-  --hot:#e8401c;--hotink:#fff;--hottext:light-dark(#c22f0e,#ff7a58);
+  --hot:#d93a17;--hotink:#fff;--hottext:light-dark(#c22f0e,#ff7a58);
   --head:"Barlow Condensed","Arial Narrow",sans-serif}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
