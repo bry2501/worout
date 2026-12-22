@@ -1,0 +1,372 @@
+# Source of truth for the app. Built into program.js by tools/build.py.
+# Name | video second where the move starts | work
+# work: 45 = seconds, 45+43 = one timer per side/part, 25r = reps, 25r/s = reps per side
+# Options after a 4th bar: clip=<video second> (picks the reminder clip), w = log weight, r = log reps, break, bonus
+# Repeated names in a workout share the first one's clip.
+## cb | Chest & Back | P90X 01 - Chest & Back | push-up bars, pull-up bar, weights
+Warm-up | 56 | 540 | clip=101
+Standard push-ups | 638 | 60 | r clip=647
+Wide front pull-ups | 732 | 60 | r clip=753
+Military push-ups | 812 | 38 | r clip=829
+Reverse grip chin-ups | 886 | 40 | r clip=903
+Water break | 930 | 49 | break
+Wide fly push-ups | 1010 | 58 | r clip=1025
+Closed grip overhand pull-ups | 1096 | 43 | r clip=1105
+Decline push-ups | 1186 | 35 | r clip=1189
+Heavy pants | 1256 | 44 | w clip=1257
+Water break | 1302 | 47 | break
+Diamond push-ups | 1396 | 60 | r clip=1423
+Lawnmowers | 1478 | 32+32 | w clip=1481
+Dive-bomber push-ups | 1588 | 60 | r clip=1621
+Back flys | 1692 | 40 | w clip=1693
+Water break | 1738 | 64 | break
+Wide front pull-ups | 1838 | 45 | r
+Standard push-ups | 1908 | 62 | r
+Reverse grip chin-ups | 2006 | 44 | r
+Military push-ups | 2094 | 48 | r
+Water break | 2152 | 60 | break
+Closed grip overhand pull-ups | 2252 | 32 | r
+Wide fly push-ups | 2338 | 41 | r
+Heavy pants | 2420 | 17 | w
+Decline push-ups | 2514 | 34 | r
+Water break | 2554 | 37 | break
+Lawnmowers | 2632 | 23+27 | w
+Diamond push-ups | 2746 | 40 | r
+Back flys | 2858 | 43 | w
+Dive-bomber push-ups | 2928 | 69 | r
+Cool down | 3018 | 202 | clip=3075
+## ply | Plyometrics | P90X 02 - Plyometrics | mat, water, towel
+Warm-up and stretch | 48 | 570 | clip=141
+Jump squats | 638 | 30 | clip=653
+Run stance squats | 702 | 30 | clip=705
+Airborne Heisman | 748 | 30 | clip=757
+Swing kicks | 792 | 60 | clip=795
+Jump squats | 866 | 30
+Run stance squats | 912 | 30
+Airborne Heisman | 954 | 30
+Swing kicks | 1000 | 60
+Water break | 1066 | 30 | break
+Squat reach jumps | 1108 | 30 | clip=1114
+Squat switch pickups | 1158 | 30 | clip=1158
+Double airborne Heisman | 1204 | 30 | clip=1207
+Circle run | 1254 | 60 | clip=1263
+Squat reach jumps | 1338 | 30
+Squat switch pickups | 1392 | 30
+Double airborne Heisman | 1446 | 30
+Circle run | 1494 | 60
+Water break | 1562 | 29 | break
+Jump knee tucks | 1600 | 30 | clip=1621
+Mary Katherine lunges | 1642 | 30 | clip=1645
+Leapfrog squats | 1686 | 30 | clip=1686
+Twist combo | 1732 | 30 | clip=1747
+Jump knee tucks | 1816 | 30
+Mary Katherine lunges | 1874 | 30
+Leapfrog squats | 1926 | 30
+Twist combo | 1968 | 30
+Water break | 2038 | 30 | break
+Rock star hops | 2082 | 16+15 | clip=2088
+Gap jumps | 2136 | 30 | clip=2142
+Squat jacks | 2182 | 30 | clip=2185
+Military march | 2230 | 60 | clip=2233
+Rock star hops | 2310 | 30
+Gap jumps | 2362 | 30
+Squat jacks | 2408 | 30
+Military march | 2454 | 60
+Water break | 2518 | 27 | break
+Run squat 180 jump switches | 2554 | 30 | clip=2554
+Lateral leapfrog squats | 2598 | 30 | clip=2616
+Monster truck tires | 2644 | 30 | clip=2653
+Hot foot | 2686 | 60 | clip=2707
+Run squat 180 jump switches | 2762 | 30
+Lateral leapfrog squats | 2816 | 30
+Monster truck tires | 2864 | 30
+Hot foot | 2906 | 60
+Water break | 2974 | 30 | break
+Pitch and catch | 3024 | 30+30 | bonus clip=3030
+Jump shots | 3100 | 30+30 | bonus clip=3100
+Football hero | 3181 | 60 | bonus clip=3184
+Cool down | 3263 | 303 | clip=3356
+## sa | Shoulders & Arms | P90X 03 - Shoulders & Arms | weights, chair
+Warm-up | 50 | 595 | clip=131
+Alternating shoulder presses | 676 | 50 | w clip=678
+In & out bicep curls | 750 | 45 | w clip=752
+Two-arm tricep kickbacks | 820 | 34 | w clip=823
+Alternating shoulder presses | 882 | 54 | w
+In & out bicep curls | 964 | 59 | w
+Two-arm tricep kickbacks | 1044 | 35 | w
+Ballistic stretch | 1084 | 30 | break
+Deep swimmer's presses | 1148 | 55 | w clip=1151
+Full supination concentration curls | 1214 | 57 | w clip=1247
+Chair dips | 1316 | 45 | r clip=1338
+Deep swimmer's presses | 1394 | 55 | w
+Full supination concentration curls | 1466 | 60 | w
+Chair dips | 1554 | 36 | r
+Ballistic stretch | 1594 | 30 | break
+Upright rows | 1696 | 44 | w clip=1705
+Static arm curls | 1780 | 65 | w clip=1812
+Flip-grip twist tricep kickbacks | 1890 | 48 | w clip=1897
+Upright rows | 1966 | 50 | w
+Static arm curls | 2048 | 33 | w
+Flip-grip twist tricep kickbacks | 2116 | 34 | w
+Ballistic stretch | 2154 | 34 | break
+Two-angle shoulder flys | 2240 | 52 | w clip=2282
+Crouching Cohen curls | 2340 | 73 | w clip=2361
+Lying-down tricep extensions | 2434 | 44 | w clip=2435
+Two-angle shoulder flys | 2516 | 73 | w
+Crouching Cohen curls | 2628 | 55 | w
+Lying-down tricep extensions | 2704 | 49 | w
+Ballistic stretch | 2756 | 38 | break
+In & out straight-arm shoulder flys | 2826 | 42 | w bonus clip=2839
+Congdon curls | 2896 | 57 | w bonus clip=2923
+Side tri-rises | 2976 | 58+47 | r bonus clip=2979
+In & out straight-arm shoulder flys | 3114 | 41 | w bonus
+Congdon curls | 3178 | 56 | w bonus
+Side tri-rises | 3270 | 59+59 | r bonus
+Cool down | 3424 | 209 | clip=3481
+## yoga | Yoga X | P90X 04 - Yoga X | mat, blocks
+Mountain pose | 150 | 10 | clip=151
+Wide-leg hamstring stretch | 164 | 40 | clip=174
+Wide bent torso twist | 210 | 90 | clip=262
+Split-leg hamstring stretch | 310 | 225 | clip=326
+Standing side stretch | 436 | 40+25 | clip=451
+Astanga sun salutations | 526 | 230 | clip=575
+Runner's pose | 828 | 110 | clip=869
+Crescent pose | 972 | 25+23 | clip=971
+Warrior one | 1060 | 27+27 | clip=1083
+Warrior two | 1178 | 30+20 | clip=1217
+Reverse warrior | 1312 | 25+17 | clip=1355
+Triangle pose | 1454 | 30+23 | clip=1527
+Twisting triangle pose | 1686 | 23+24 | clip=1767
+Chair pose | 1888 | 25 | clip=1915
+Twisting chair pose | 1948 | 18+20 | clip=1957
+Downward dog with leg raise | 2036 | 20 | clip=2083
+Right angle pose | 2114 | 10 | clip=2173
+Extended right angle pose | 2186 | 10 | clip=2173
+Right angle pose & grab | 2208 | 25 | clip=2211
+Downward dog with leg raise, other side | 2238 | 18 | clip=2273
+Right angle pose, other side | 2302 | 10 | clip=2319
+Right angle pose & grab, other side | 2338 | 20 | clip=2355
+Prayer twist | 2388 | 30 | clip=2451
+Side arm balance | 2482 | 20 | clip=2487
+Prayer twist, other side | 2508 | 25 | clip=2551
+Side arm balance, other side | 2576 | 25 | clip=2583
+Warrior three | 2616 | 20 | clip=2655
+Standing splits | 2686 | 30 | clip=2689
+Half moon | 2724 | 25 | clip=2725
+Twisting half moon | 2754 | 20 | clip=2761
+Half moon, other side | 2842 | 20 | clip=2907
+Twisting half moon, other side | 2932 | 20 | clip=2932
+Last vinyasa | 2964 | 30 | clip=3091
+Royal dancer | 3180 | 30+30 | clip=3195
+Standing leg extensions | 3278 | 30+30 | clip=3352
+Crane | 3424 | 60 | clip=3469
+Seated spinal stretch | 3564 | 30+30 | clip=3577
+Cat stretch | 3672 | 50 | clip=3709
+Bridge or wheel | 3856 | 25+65 | clip=3883
+Plough to shoulder stand | 4014 | 110 | clip=4065
+Cobbler pose | 4230 | 60 | clip=4279
+One-legged hamstring stretch | 4330 | 45+45 | clip=4371
+Two-legged hamstring stretch | 4482 | 45+30+30 | clip=4511
+Half boat | 4644 | 30+30 | clip=4653
+Open scissors | 4716 | 30+30 | clip=4731
+Torso twist hold | 4794 | 30+30 | clip=4811
+Deep torso twist hold | 4878 | 30+30 | clip=4885
+Touch the sky | 4952 | 60 | clip=4977
+Side twist | 5030 | 25+25 | clip=5053
+Glute stretch | 5132 | 30+30 | clip=5141
+Happy baby | 5214 | 30 | clip=5223
+Child's pose | 5254 | 55 | clip=5275
+Shavasana (corpse pose) | 5320 | 60 | clip=5355
+Fetus pose | 5430 | 20 | clip=5437
+Lotus meditation pose | 5472 | 95 | clip=5537
+## lb | Legs & Back | P90X 05 - Legs & Back | pull-up bar, chair, weights
+Warm-up | 50 | 600 | clip=95
+Balance lunges | 672 | 102 | clip=724
+Calf-raise squats | 814 | 78 | w clip=819
+Reverse grip chin-ups | 930 | 41 | r clip=935
+Super skaters | 998 | 53+53 | clip=1000
+Wall squats | 1134 | 90 | clip=1151
+Wide front pull-ups | 1250 | 55 | r clip=1265
+Step-back lunges | 1332 | 102 | w clip=1351
+Alternating side lunges | 1450 | 82 | w clip=1465
+Closed grip overhand pull-ups | 1560 | 44 | r clip=1577
+Single-leg wall squats | 1644 | 61 | clip=1653
+Deadlift squats | 1728 | 106 | w clip=1769
+Switch grip pull-ups | 1850 | 59 | r clip=1877
+Water break | 1912 | 60 | break
+Three-way lunges | 2002 | 120 | clip=2047
+Sneaky lunges | 2126 | 152 | clip=2147
+Reverse grip chin-ups | 2322 | 39 | r
+Chair salutations | 2382 | 86 | clip=2406
+Toe-roll iso lunges | 2512 | 107 | clip=2575
+Wide front pull-ups | 2654 | 43 | r
+Groucho walk | 2746 | 45 | clip=2748
+Calf raises | 2828 | 161 | w clip=2933
+Closed grip overhand pull-ups | 3010 | 34 | r
+80-20 Siebers speed squats | 3090 | 84 | clip=3114
+Switch grip pull-ups | 3232 | 78 | r
+Cool down | 3332 | 258 | clip=3401
+## kenpo | Kenpo X | P90X 06 - Kenpo X | gloves optional
+Warm-up and stretch | 48 | 710 | clip=105
+Twist & pivot | 782 | 25r/s | clip=799
+Twist & pivot with hook & uppercut | 852 | 25r/s | clip=869
+Jabs | 916 | 30r/s | clip=928
+Jab / cross | 982 | 25r/s | clip=1009
+Jab / cross / hook | 1048 | 25r/s | clip=1090
+Jab / cross / hook / uppercut | 1160 | 25r/s | clip=1182
+Break | 1276 | 77 | break
+Step drag punch high & low | 1362 | 30r/s | clip=1389
+Jab / cross switch | 1468 | 20r | clip=1475
+Hook / uppercut switch | 1504 | 20r | clip=1506
+Knee kicks | 1546 | 25r/s | clip=1553
+Ball kicks | 1630 | 30r/s | clip=1642
+Side kicks | 1754 | 30r/s | clip=1756
+Break | 1872 | 105 | break
+Back kicks | 1992 | 25r/s | clip=2019
+Three-direction kicks | 2080 | 8r/s | clip=2107
+High sword / low hammer | 2156 | 15r/s | clip=2183
+Step drag claw / low punch | 2222 | 25r/s | clip=2264
+Break | 2296 | 97 | break
+High blocks | 2412 | 30r | clip=2434
+Inward blocks | 2466 | 30r | clip=2488
+Outward blocks | 2518 | 30r | clip=2530
+Downward blocks | 2566 | 30r | clip=2583
+Star blocks | 2632 | 16r | clip=2639
+Break | 2676 | 111 | break
+High block / low punch | 2800 | 25r/s | clip=2827
+Knee / back kick | 2882 | 15r/s | clip=2909
+Back knuckle / ball kick / back kick | 2976 | 10r/s | clip=2993
+Hook / uppercut / low side kick | 3070 | 10r/s | clip=3102
+Elbow series | 3144 | 30r | clip=3146
+Vertical punches | 3226 | 50r | clip=3248
+Cool down | 3310 | 278 | clip=3415
+## xs | X Stretch | P90X 07 - X Stretch | mat, blocks
+Sun salutations | 102 | 225 | clip=135
+Neck stretch | 342 | 21+32 | clip=351
+Back up the car | 420 | 18+12 | clip=438
+Head rolls | 470 | 68 | clip=502
+Chest, back & shoulder stretch | 552 | 29 | clip=552
+Topas shoulder stretch | 586 | 44 | clip=591
+Wrist & forearm flexor stretch | 648 | 40+26 | clip=653
+Dreya forearm stretch | 760 | 60 | clip=769
+Arm circles | 838 | 88 | clip=844
+Shoulder & tricep stretch | 940 | 23+21+19+17 | clip=943
+Ballistic stretches | 1058 | 95 | clip=1105
+Standing side stretch | 1156 | 90 | clip=1173
+Rollers | 1278 | 25 | clip=1278
+Shoulder stand to plough | 1328 | 106 | clip=1369
+Seated spinal stretch | 1480 | 30+34 | clip=1483
+Cat stretch | 1614 | 58 | clip=1623
+Glute stretch | 1702 | 51+47 | clip=1704
+Wide feet forward bend | 1860 | 151 | clip=1881
+Side twists | 1918 | 100 | clip=1970
+Camel | 2072 | 35 | clip=2075
+Back hero | 2148 | 58 | clip=2163
+Kenpo quad stretch | 2258 | 33+39+34 | clip=2261
+Low squat | 2450 | 42 | clip=2455
+Frog | 2534 | 67 | clip=2538
+Single-leg hamstring stretch | 2644 | 56+60 | clip=2653
+Two-legged hamstring stretch | 2822 | 50 | clip=2829
+Ballistic hamstring stretch | 2900 | 50 | clip=2907
+Split-leg hamstring stretch | 2988 | 57+68 | clip=3009
+Toe flexors | 3160 | 47+46 | clip=3167
+Downward dog & calf stretch | 3298 | 54 | clip=3325
+Upward dog & ankle stretch | 3368 | 33 | clip=3368
+Child's pose & side stretch | 3418 | 84 | clip=3460
+## core | Core Synergistics | P90X 08 - Core Synergistics | weights, mat, towel
+Warm-up | 45 | 388 | clip=138
+Ballistic stretch | 435 | 209 | clip=492
+Stacked foot / staggered hands push-ups | 668 | 64 | clip=672
+Banana rolls | 744 | 119 | clip=753
+Leaning crescent lunges | 880 | 132 | w clip=961
+Squat run | 1032 | 60 | w clip=1041
+Sphinx push-ups | 1120 | 38 | clip=1125
+Bow to boat | 1182 | 108 | clip=1203
+Low lateral skaters | 1312 | 73 | clip=1317
+Lunge & reach | 1404 | 31+31+31+31 | w clip=1413
+Water break | 1544 | 42 | break
+Prison cell push-ups | 1598 | 87 | clip=1613
+Side hip raises | 1726 | 35+41 | clip=1729
+Squat X-press | 1838 | 91 | w clip=1875
+Plank to chaturanga run | 1972 | 60 | clip=1987
+Walking push-ups | 2076 | 60 | clip=2079
+Superman banana | 2162 | 60 | clip=2177
+Lunge, kickback, curl, press | 2278 | 199 | w clip=2287
+Towel hoppers | 2506 | 60 | clip=2509
+Water break | 2570 | 44 | break
+Reach high & under push-ups | 2652 | 69 | w clip=2712
+Steam engine | 2740 | 84 | clip=2782
+Dreya roll | 2850 | 61 | clip=2853
+Plank to chaturanga iso | 2944 | 64 | clip=2983
+Halfback | 3022 | 60 | clip=3043
+Table dip leg raises | 3118 | 56 | clip=3121
+Cool down | 3192 | 306 | clip=3285
+## cst | Chest, Shoulders & Triceps | P90X 09 - Chest & Shoulders & Triceps | push-up bars, chair, weights
+Warm-up | 50 | 530 | clip=131
+Slow-motion 3-in-1 push-ups | 618 | 143 | r clip=639
+In & out shoulder flys | 786 | 44 | w clip=787
+Chair dips | 868 | 50 | r clip=870
+Plange push-ups | 960 | 60 | r clip=963
+Pike presses | 1074 | 48 | r clip=1076
+Side tri-rises | 1166 | 81 | r clip=1172
+Floor flys | 1318 | 89 | r clip=1351
+Scarecrows | 1444 | 49 | w clip=1451
+Overhead tricep extensions | 1518 | 43 | w clip=1523
+Two-twitch speed push-ups | 1616 | 103 | r clip=1624
+Y-presses | 1764 | 39 | w clip=1765
+Lying tricep extensions | 1836 | 53 | w clip=1843
+Water break | 1894 | 53 | break
+Side-to-side push-ups | 1972 | 55 | r clip=1999
+Pour flys | 2052 | 63 | w clip=2098
+Side-leaning tricep extensions | 2146 | 33+37 | w clip=2149
+One-arm push-ups | 2264 | 46 | r clip=2266
+Weighted circles | 2334 | 69 | w clip=2338
+Throw the bomb | 2454 | 68 | w clip=2465
+Clap or plyo push-ups | 2570 | 29 | r clip=2576
+Slo-mo throws | 2630 | 77 | w clip=2651
+Front-to-back tricep extensions | 2744 | 82 | w clip=2750
+One-arm balance push-ups | 2842 | 91 | r clip=2859
+Fly-row presses | 2956 | 122 | w clip=2977
+Dumbbell cross-body blows | 3106 | 57 | w clip=3127
+Cool down | 3198 | 215 | clip=3255
+## bb | Back & Biceps | P90X 10 - Back & Biceps | pull-up bar, weights, towel
+Warm-up | 50 | 545 | clip=119
+Wide front pull-ups | 628 | 55 | r clip=643
+Lawnmowers | 706 | 31+32 | w clip=712
+Twenty-ones | 800 | 57 | w clip=821
+One-arm cross-body curls | 880 | 80 | w clip=893
+Switch grip pull-ups | 978 | 59 | r clip=987
+Elbows-out lawnmowers | 1060 | 31+33 | w clip=1060
+Standing bicep curls | 1156 | 49 | w clip=1158
+One-arm concentration curls | 1222 | 43+44 | w clip=1227
+Corn cob pull-ups | 1356 | 61 | r clip=1365
+Reverse grip bent-over rows | 1460 | 31 | w clip=1463
+Open arm curls | 1530 | 53 | w clip=1532
+Static arm curls | 1624 | 58 | w clip=1627
+Water break | 1686 | 42 | break
+Towel pull-ups | 1764 | 50 | r clip=1781
+Congdon locomotives | 1840 | 35 | w clip=1846
+Crouching Cohen curls | 1912 | 48 | w clip=1924
+One-arm corkscrew curls | 2020 | 93 | w clip=2047
+Chin-ups | 2138 | 53 | r clip=2150
+Seated bent-over back flys | 2246 | 41 | w clip=2247
+Curl-up / hammer downs | 2320 | 58 | w clip=2329
+Hammer curls | 2400 | 44 | w clip=2421
+Max rep pull-ups | 2476 | 56 | r clip=2479
+Superman | 2576 | 72 | clip=2605
+In-out hammer curls | 2690 | 97 | w clip=2767
+Strip-set curls | 2842 | 24+31+25+21 | w clip=2848
+Cool down | 3028 | 133 | clip=3073
+## abs | Ab Ripper X | P90X 12 - Ab Ripper X | mat
+In & outs | 57 | 25 | clip=63
+Bicycles | 94 | 26+31 | clip=94
+Crunchy frog | 168 | 29 | clip=171
+Cross-leg / wide-leg sit-ups | 212 | 91 | clip=219
+Fifer scissors | 322 | 72 | clip=335
+Hip rock & raise | 414 | 63 | clip=432
+Pulse-ups (heels to heaven) | 506 | 47 | clip=508
+V-up / roll-up combos | 586 | 70 | clip=590
+Oblique V-ups | 678 | 33+33 | clip=681
+Leg climbs | 790 | 37+35 | clip=791
+Mason twist | 890 | 50 | clip=897
+Cool down & stretch | 952 | 51 | clip=964

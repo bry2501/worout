@@ -1,0 +1,308 @@
+{
+const $ = id => document.getElementById(id);
+const view = $('view');
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+/* ---------- Classic schedule: 13 weeks ---------- */
+const blockA = [['cb', 'abs'], ['ply'], ['sa', 'abs'], ['yoga'], ['lb', 'abs'], ['kenpo'], ['rest']];
+const blockB = [['cst', 'abs'], ['ply'], ['bb', 'abs'], ['yoga'], ['lb', 'abs'], ['kenpo'], ['rest']];
+const recovery = [['yoga'], ['core'], ['kenpo'], ['xs'], ['core'], ['yoga'], ['rest']];
+const WEEKS = [blockA, blockA, blockA, recovery, blockB, blockB, blockB, recovery, blockA, blockB, blockA, blockB, recovery];
+const DAYS = WEEKS.flat();
+const LAST = DAYS.length;
+const phase = w => w <= 4 ? 1 : w <= 8 ? 2 : 3;
+const weekOf = n => Math.ceil(n / 7);
+const titleOf = ids => ids[0] === 'rest' ? 'Rest or X Stretch' : ids.map(i => WORKOUTS[i].title).join(' + ');
+
+/* ---------- saved state: this device first, then the account ---------- */
+const KEY = 'classic-13wk';
+let store = { meta: { cur: 1, u: 0 } };            // meta, day-1 .. day-91
+try { store = { ...store, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
+let remote = null;
+const pending = new Set();
+let busy = false;
+
+const day = n => store['day-' + n] || {};
+function put(id, data) {
+  store[id] = { ...data, u: Date.now() };
+  persist();
+  pending.add(id);
+  clearTimeout(put.t);
+  put.t = setTimeout(flush, 700);
+}
+function persist() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} }
+async function flush() {
+  if (!remote || busy) return;
+  busy = true;
+  for (const id of [...pending]) {
+    pending.delete(id);
+    try { await remote.doc(id).set(store[id]); }
+    catch (e) {
+      if (e?.code !== 'unavailable') { busy = false; return; }
+      pending.add(id); setTimeout(flush, 5000); break;
+    }
+  }
+  busy = false;
+  if (pending.size && !flush.wait) { flush.wait = setTimeout(() => { flush.wait = 0; flush(); }, 1000); }
+}
+async function connect() {
+  const [db, user] = await Promise.all([window.claude?.use?.('db'), window.claude?.use?.('user')]);
+  const id = await user?.id();
+  if (!db || !id) return;
+  const col = db.collection('data/users/' + id);
+  col.onSnapshot(snap => {
+    let changed = false;
+    const seen = {};
+    for (const d of snap.docs) {
+      const body = d.data();
+      seen[d.id] = body.u;
+      if ((body.u || 0) > (store[d.id]?.u || 0)) { store[d.id] = structuredClone(body); changed = true; }
+    }
+    if (changed) { persist(); if (!view.contains(document.activeElement) || document.activeElement.tagName !== 'INPUT') render(); }
+    if (!snap.metadata.fromCache && !remote) {     // first confirmed read: send up anything newer here
+      remote = col;
+      for (const k in store) if ((store[k].u || 0) > (seen[k] || 0)) pending.add(k);
+      flush();
+    }
+  }, () => { remote = null; });
+}
+
+/* ---------- which day is showing ---------- */
+let tab = location.hash === '#plan' ? 'plan' : 'today';
+let peek = 0;       // a day opened from the plan, or 0 for the current one
+let opened = '';    // key of the expanded move
+const cur = () => Math.min(store.meta.cur, LAST + 1);
+const shown = () => peek || cur();
+const isToday = ts => ts && new Date(ts).toDateString() === new Date().toDateString();
+
+function listFor(n) {
+  let ids = DAYS[n - 1];
+  if (ids[0] === 'rest') ids = day(n).stretch ? ['xs'] : [];
+  return ids.map(id => ({ id, w: WORKOUTS[id], moves: WORKOUTS[id].moves.map((m, i) => ({ ...m, id, key: `${id}-${i}` })) }));
+}
+const movesFor = n => listFor(n).flatMap(g => g.moves);
+
+function work(m) {
+  if (m.reps) return m.reps + ' reps' + (m.sides ? ' each side' : '');
+  return m.t.map(clock).join(' + ');
+}
+/* most recent earlier day with numbers logged for this same slot */
+function lastLog(n, key) {
+  for (let d = n - 1; d > 0; d--) { const l = day(d).log?.[key]; if (l && (l.r || l.w)) return l; }
+}
+const logText = l => [l.r && l.r + ' reps', l.w && 'at ' + l.w].filter(Boolean).join(' ');
+
+/* ---------- drawing ---------- */
+const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5 9-11"/></svg>';
+function thumb(m) {
+  const rows = Math.ceil(WORKOUTS[m.id].clips / 8), x = m.c % 8, y = Math.floor(m.c / 8);
+  return `<span class="thumb" style="background:url(clips/${m.id}.jpg) ${x / 7 * 100}% ${rows > 1 ? y / (rows - 1) * 100 : 0}%/800% ${rows * 100}%"></span>`;
+}
+function rowHTML(m, n, nextKey) {
+  const d = day(n), done = d.done?.[m.key], log = d.log?.[m.key];
+  if (m.break) return `<li class="break" data-key="${m.key}"><button type="button" class="open" data-rest="${m.key}">
+    <strong>${esc(m.n)}</strong><small>${work(m)}</small></button></li>`;
+  const extra = log && (log.r || log.w) ? logText(log) : m.bonus ? 'bonus' : '';
+  return `<li class="${done ? 'done' : ''} ${m.key === nextKey ? 'next' : ''}" data-key="${m.key}">
+    <div class="row"><button type="button" class="open" data-open="${m.key}" aria-expanded="${opened === m.key}">${thumb(m)}
+      <span><strong>${esc(m.n)}</strong><small>${work(m)}${extra ? ', ' + esc(extra) : ''}</small></span></button>
+    <button type="button" class="tick" data-tick="${m.key}" aria-pressed="${!!done}" aria-label="Done: ${esc(m.n)}"><span>${CHECK}</span></button></div>
+    ${opened === m.key ? panelHTML(m, n) : ''}</li>`;
+}
+function panelHTML(m, n) {
+  const log = day(n).log?.[m.key] || {}, last = lastLog(n, m.key);
+  const field = (f, label) => `<label>${label}<input id="${f}-${m.key}" data-log="${f}" data-key="${m.key}" inputmode="decimal" autocomplete="off"
+    value="${esc(log[f] || '')}" placeholder="${last?.[f] ? 'last ' + esc(last[f]) : ''}"></label>`;
+  return `<div class="panel"><video data-clip="${m.id}:${m.c}" muted autoplay playsinline aria-label="${esc(m.n)} demo"></video>
+    ${m.log ? `<div class="log">${field('r', 'Reps')}${m.log === 'w' ? field('w', 'Weight') : ''}</div>` : ''}
+    <div class="acts">${m.t ? `<button type="button" class="btn" data-start="${m.key}">Start ${clock(m.t[0])}</button>` : ''}
+    <button type="button" class="btn hot" data-nextup="${m.key}">Done, next</button></div></div>`;
+}
+function minutes(moves) {
+  const s = moves.reduce((a, m) => a + (m.t ? m.t.reduce((x, y) => x + y, 0) : m.reps * (m.sides ? 2 : 1) * 1.8), 0);
+  return Math.round(s / 60);
+}
+function todayHTML() {
+  const n = shown();
+  if (!peek && n > LAST) return `<header><h1>All 13 weeks done</h1><p class="soft">Open Plan to look back at any day, or pick a day to start again from.</p></header>`;
+  const justDone = !peek && n > 1 && isToday(day(n - 1).fin) && !day(n).go;
+  const w = weekOf(n), where = `Week ${w}, day ${(n - 1) % 7 + 1}`;
+  if (justDone) return `<header><p class="soft">Today is done</p><h1>${esc(titleOf(DAYS[n - 2]))}</h1></header>
+    <div class="note"><p>Next up: <strong>${esc(titleOf(DAYS[n - 1]))}</strong></p>
+    <button type="button" class="btn" data-act="go">Show it now</button>
+    <button type="button" class="btn" data-act="undo">Reopen today's workout</button></div>`;
+  const d = day(n), groups = listFor(n), all = groups.flatMap(g => g.moves).filter(m => !m.break);
+  const doneN = all.filter(m => d.done?.[m.key]).length, next = all.find(m => !d.done?.[m.key])?.key;
+  const peekNote = peek && peek !== cur() ? `<div class="note"><p>You're looking at another day.</p>
+    <button type="button" class="btn" data-act="jump">Make this my current day</button>
+    <button type="button" class="btn" data-act="back">Back to today</button></div>` : '';
+  if (DAYS[n - 1][0] === 'rest' && !d.stretch) return `<header><p class="soft">${where}</p><h1>Rest day</h1></header>${peekNote}
+    <div class="finish">${d.fin ? '' : '<button type="button" class="btn hot" data-act="finish">Rested, on to the next day</button>'}
+    <button type="button" class="btn" data-act="stretch">Do X Stretch instead</button></div>`;
+  const gear = [...new Set(groups.flatMap(g => g.w.gear.split(', ')))].join(', ');
+  return `<header><p class="soft">${where}, about ${minutes(groups.flatMap(g => g.moves))} min of work</p>
+    <h1>${esc(groups.map(g => g.w.title).join(' + '))}</h1><p class="soft">You need: ${esc(gear)}</p>
+    <div class="bar" role="img" aria-label="${doneN} of ${all.length} done"><i style="width:${doneN / all.length * 100}%"></i></div></header>${peekNote}
+    ${groups.map(g => `<section>${groups.length > 1 ? `<h2>${esc(g.w.title)}</h2>` : ''}<ol>${g.moves.map(m => rowHTML(m, n, next)).join('')}</ol></section>`).join('')}
+    <div class="finish">${d.fin ? '<button type="button" class="btn" data-act="unfinish">Finished. Mark as not finished</button>'
+      : `<button type="button" class="btn ${doneN === all.length ? 'hot' : ''}" data-act="finish">Finish workout</button>`}
+    ${d.stretch && !d.fin ? '<button type="button" class="btn" data-act="nostretch">Rest instead</button>' : ''}</div>`;
+}
+function planHTML() {
+  return `<header><h1>Classic plan</h1><p class="soft">Tap a day to see its moves. If you miss a day, the plan waits for you.</p></header>
+  ${WEEKS.map((wk, i) => `<div class="week"><h2>Week ${i + 1}<small>Phase ${phase(i + 1)}${wk === recovery ? ', recovery' : ''}</small></h2>
+    ${wk.map((ids, j) => { const n = i * 7 + j + 1; return `<button type="button" class="day ${n === cur() ? 'cur' : ''}" data-day="${n}">
+      <b>${n}</b><span>${esc(titleOf(ids))}</span><em>${day(n).fin ? 'Done' : n === cur() ? 'Now' : ''}</em></button>`; }).join('')}</div>`).join('')}`;
+}
+function render() {
+  const y = view.scrollTop;
+  view.innerHTML = tab === 'plan' ? planHTML() : todayHTML();
+  view.scrollTop = y;
+  document.querySelectorAll('nav button').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  playClip();
+  if (tab === 'today') for (const g of listFor(Math.min(shown(), LAST))) load(g.id);
+}
+function go(t, n = 0) {
+  tab = t; peek = n === cur() ? 0 : n; opened = '';
+  render();
+  view.scrollTop = 0;
+  if (t === 'plan') view.querySelector('.cur')?.scrollIntoView({ block: 'center' });
+}
+/* Each workout's clips are one file, 6 seconds per move. It is fetched whole when the
+   day opens, so every clip after that starts at once and needs no signal. */
+const CLIP = 6, files = {};
+function load(id) {
+  return files[id] ||= fetch(`clips/${id}.mp4`).then(r => { if (!r.ok) throw r.status; return r.blob(); })
+    .then(b => URL.createObjectURL(new Blob([b], { type: 'video/mp4' }))).catch(() => { delete files[id]; });
+}
+async function playClip() {
+  const v = view.querySelector('video');
+  if (!v || v.dataset.on) return v?.play().catch(() => {});
+  v.dataset.on = 1;
+  const [id, c] = v.dataset.clip.split(':'), from = c * CLIP + .04, to = (+c + 1) * CLIP - .3;
+  v.addEventListener('loadedmetadata', () => { v.currentTime = from; v.play().catch(() => {}); });
+  v.addEventListener('timeupdate', () => { if (v.currentTime >= to || v.currentTime < from - .1) v.currentTime = from; });
+  v.addEventListener('ended', () => { v.currentTime = from; v.play().catch(() => {}); });
+  const src = await load(id);
+  if (src && v.isConnected) v.src = src;
+}
+/* redraw one row (and progress) without touching the others */
+function redraw(...keys) {
+  const n = shown(), moves = movesFor(n), work = moves.filter(m => !m.break), done = day(n).done || {};
+  const next = work.find(m => !done[m.key])?.key;
+  for (const key of new Set(keys)) {
+    const li = view.querySelector(`li[data-key="${key}"]`), m = moves.find(x => x.key === key);
+    if (li && m) li.outerHTML = rowHTML(m, n, next);
+  }
+  view.querySelectorAll('li[data-key]').forEach(li => li.classList.toggle('next', li.dataset.key === next));
+  const c = work.filter(m => done[m.key]).length;
+  const bar = view.querySelector('.bar');
+  if (bar) { bar.firstChild.style.width = c / work.length * 100 + '%'; bar.setAttribute('aria-label', `${c} of ${work.length} done`); }
+  view.querySelector('[data-act=finish]')?.classList.toggle('hot', c === work.length);
+  playClip();
+}
+function open(key) {
+  const was = opened;
+  opened = key;
+  redraw(...[was, key].filter(Boolean));
+  if (key) {
+    view.querySelector(`li[data-key="${key}"]`)?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+}
+function setDone(key, on, n = shown()) {
+  const d = structuredClone(day(n));
+  d.done = d.done || {};
+  if (on) d.done[key] = 1; else delete d.done[key];
+  put('day-' + n, d);
+}
+function advance(key) {
+  setDone(key, true);
+  const l = movesFor(shown()).filter(m => !m.break), done = day(shown()).done;
+  const i = l.findIndex(m => m.key === key), m = l.slice(i + 1).find(x => !done[x.key]);
+  open(m ? m.key : '');
+}
+
+/* ---------- timer ---------- */
+let T = null, audio, lock;
+function beep(freq, len = .15) {
+  if (!audio) return;
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+  o.frequency.value = freq; g.gain.setValueAtTime(.35, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len);
+}
+function startTimer(m, n) {
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {}
+  navigator.wakeLock?.request('screen').then(l => { lock?.release(); lock = l; if (!T) { l.release(); lock = null; } }).catch(() => {});
+  const steps = [];
+  m.t.forEach((s, i) => { if (i) steps.push({ s: 6, rest: 1 }); steps.push({ s, i }); });
+  stopTimer();
+  T = { m, n, steps, at: 0, end: Date.now() + steps[0].s * 1000, left: 0, beeped: 0, h: setInterval(tick, 200) };
+  tick();
+}
+function stopTimer() { if (T) clearInterval(T.h); T = null; $('timer').hidden = true; lock?.release(); lock = null; }
+function tick() {
+  if (!T) return;
+  const st = T.steps[T.at], ms = T.left || T.end - Date.now(), s = Math.max(0, Math.ceil(ms / 1000));
+  $('timer').hidden = false;
+  $('timer').classList.toggle('rest', !!(st.rest || T.m.break));
+  $('tname').textContent = T.m.n;
+  $('tpart').textContent = st.rest ? 'Switch sides or reset' : T.m.t.length > 1 ? `Part ${st.i + 1} of ${T.m.t.length}` : '';
+  $('tleft').textContent = clock(s);
+  $('tpause').textContent = T.left ? 'Resume' : 'Pause';
+  $('fill').style.transform = `scaleX(${1 - Math.max(0, ms) / (st.s * 1000)})`;
+  if (T.left) return;
+  if (s <= 3 && s > 0 && T.beeped !== s) { T.beeped = s; beep(660); }
+  if (ms > 0) return;
+  beep(990, .5); navigator.vibrate?.(300);
+  if (T.at < T.steps.length - 1) { T.at++; T.beeped = 0; T.end = Date.now() + T.steps[T.at].s * 1000; return; }
+  const { m, n } = T;
+  stopTimer();
+  if (m.break) return;
+  if (tab === 'today' && n === shown()) {
+    /* moves with numbers to log stay open so you can type them in */
+    if (m.log || opened !== m.key) { setDone(m.key, true); redraw(m.key); } else advance(m.key);
+  } else setDone(m.key, true, n);
+}
+$('tpause').onclick = () => { if (T.left) { T.end = Date.now() + T.left; T.left = 0; } else T.left = Math.max(1, T.end - Date.now()); tick(); };
+$('tstop').onclick = stopTimer;
+
+/* ---------- taps ---------- */
+document.querySelector('nav').onclick = e => { const t = e.target.dataset.tab; if (t) go(t); };
+view.onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const s = b.dataset, n = shown(), find = k => movesFor(n).find(m => m.key === k);
+  if (s.open) open(opened === s.open ? '' : s.open);
+  else if (s.tick) { setDone(s.tick, !day(n).done?.[s.tick]); redraw(s.tick); }
+  else if (s.nextup) advance(s.nextup);
+  else if (s.start) startTimer(find(s.start), n);
+  else if (s.rest) startTimer(find(s.rest), n);
+  else if (s.day) go('today', +s.day);
+  else if (s.act) act(s.act, n);
+};
+function act(a, n) {
+  const d = structuredClone(day(n)), meta = c => put('meta', { ...store.meta, cur: c });
+  if (a === 'finish') { stopTimer(); put('day-' + n, { ...d, fin: Date.now() }); if (n === cur()) meta(n + 1); }
+  if (a === 'unfinish') { delete d.fin; put('day-' + n, d); }
+  if (a === 'undo') { const p = structuredClone(day(n - 1)); delete p.fin; put('day-' + (n - 1), p); meta(n - 1); }
+  if (a === 'go') put('day-' + n, { ...d, go: 1 });
+  if (a === 'jump') { put('day-' + n, { ...d, go: 1 }); meta(n); }
+  if (a === 'stretch') put('day-' + n, { ...d, stretch: 1 });
+  if (a === 'nostretch') { delete d.stretch; put('day-' + n, d); }
+  go('today', ['jump', 'back', 'undo'].includes(a) ? 0 : peek);
+}
+view.oninput = e => {
+  const { log, key } = e.target.dataset;
+  if (!log) return;
+  const n = shown(), d = structuredClone(day(n));
+  d.log = d.log || {};
+  d.log[key] = { ...d.log[key], [log]: e.target.value.trim() };
+  put('day-' + n, d);
+};
+addEventListener('hashchange', () => go(location.hash === '#plan' ? 'plan' : 'today'));
+document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); else if (!T && document.activeElement?.tagName !== 'INPUT') render(); });
+
+render();
+connect().catch(() => {});
+}
