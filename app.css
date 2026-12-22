@@ -94,3 +94,11 @@ nav button[aria-current]{color:var(--ink);border-color:var(--hot)}
 .link+.note{margin-top:12px}
 .how{margin-top:10px;font-size:17px}
 header p:not(.soft){margin-top:8px}
+.open .aim{display:block;color:var(--hottext)}
+.done .open .aim{color:var(--soft)}
+.tip{margin-top:10px;padding:10px 14px;border-radius:8px;background:var(--panel);font-size:15px}
+.tip strong{display:block;font-size:18px;font-weight:600}
+.prefs{padding:14px 0 4px}
+.prefs p{margin-top:12px}
+.prefs .seg{margin:6px 0 0}
+.break .open{width:100%}

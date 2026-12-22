@@ -96,11 +96,64 @@ function work(m) {
   if (m.reps) return m.reps + ' reps' + (m.sides ? ' each side' : '');
   return m.t.map(clock).join(' + ');
 }
+/* ---------- rep and weight suggestions ---------- */
+/* First-time starting points for [light, medium, heavy]. Weights are lb per dumbbell at 12-15 reps;
+   the last five kinds are bodyweight reps. Once a move is logged, only the log counts. */
+const START = { row: [15, 25, 35], curl: [10, 15, 25], press: [10, 15, 25], tricep: [5, 10, 15], overhead: [15, 25, 35],
+  fly: [5, 8, 12], light: [3, 5, 8], leg: [10, 20, 30], core: [5, 8, 12],
+  pushup: [8, 15, 25], hardpushup: [5, 10, 15], onearm: [2, 5, 10], dip: [10, 15, 25], tririse: [8, 12, 18], pullup: [3, 6, 10] };
+const GOALS = { lean: [12, 15], size: [8, 10] };
+const SIZES = { lb: [2, 3, 5, 8, 10, 12, 15, ...Array.from({ length: 28 }, (_, i) => 20 + i * 5)],
+  kg: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, ...Array.from({ length: 30 }, (_, i) => 12 + i * 2)] };
+const pref = () => ({ goal: 'lean', level: 1, unit: 'lb', ...store.meta });
+const heavier = w => SIZES[pref().unit].find(s => s > w) || w + 5;
+const lighter = w => SIZES[pref().unit].findLast(s => s < w) || w;
+const nearest = w => SIZES[pref().unit].reduce((a, b) => Math.abs(b - w) < Math.abs(a - w) ? b : a);
+const num = x => parseFloat(String(x ?? '').replace(',', '.')) || 0;
+/* a logged weight in the unit now in use */
+function weight(l) {
+  const w = num(l.w), { unit } = pref();
+  return !w || !l.u || l.u === unit ? w : nearest(unit === 'kg' ? w / 2.2046 : w * 2.2046);
+}
+/* the log to build on: this slot on an earlier day, else the same move anywhere up to now */
+function basis(n, m) {
+  const own = lastLog(n, m.key);
+  if (own) return { l: own };
+  for (let d = n; d > 0; d--) for (const [k, l] of Object.entries(day(d).log || {}).reverse()) {
+    const [id, i] = k.split('-');
+    if (k !== m.key && (l.r || l.w) && WORKOUTS[id]?.moves[i]?.n === m.n) return { l, today: d === n };
+  }
+}
+function suggest(m, n) {
+  const p = pref(), b = basis(n, m), r = num(b?.l.r), start = START[m.kind][p.level], each = m.each ? ' ' + m.each : '';
+  if (m.log === 'r') {
+    const aim = !r ? start : b.today ? Math.max(1, Math.round(r * .8)) : r + (r >= 20 ? 2 : 1);
+    return { reps: aim, short: `aim for ${aim}`, text: `Aim for ${aim} reps${each}`,
+      why: !r ? 'A starting guess. Do what you can with good form and log it.' : b.today ? `You did ${r} earlier today, so a few less is normal.` : `You did ${r} last time.` };
+  }
+  const [lo, hi] = m.aim === undefined ? GOALS[p.goal] : [m.aim, m.aim], timed = m.aim === 0;
+  const range = timed ? '' : lo === hi ? `${lo} reps` : `${lo} to ${hi} reps`;
+  let w = b ? weight(b.l) : 0, why;
+  if (!w) {
+    if (b?.l.w) return { short: range && `aim for ${range}`, text: `Use ${b.l.w} again${range && `, ${range}${each}`}`, why: 'Go up when that gets easy.' };
+    w = nearest(p.unit === 'kg' ? start / 2.2046 : start);
+    if (p.goal === 'size' && m.aim === undefined) w = heavier(w);
+    why = timed ? 'A starting guess. You should just last the full time.' : 'A starting guess. The last 2 reps should be hard; if not, change the weight.';
+  } else if (timed) why = `Same as last time. Go up to ${heavier(w)} ${p.unit} if you finished with plenty left.`;
+  else if (!r) why = 'Same weight as last time. Log your reps too and this will adjust.';
+  else if (b.today) why = 'Same weight as earlier today. A rep or two less is normal.';
+  else if (r >= hi) { why = `You did ${r} at ${w} last time, so go up a size.`; w = heavier(w); }
+  else if (r <= lo - 4 && lighter(w) < w) { why = `Only ${r} at ${w} last time, so go down a size.`; w = lighter(w); }
+  else why = `You did ${r} at ${w} last time. Stay here until you reach ${hi}.`;
+  const at = `${w} ${p.unit}`;
+  return { short: range ? `aim for ${range.replace(' reps', '')} at ${at}` : `use ${at}`,
+    text: range ? `Aim for ${range}${each} at ${at}` : `Use ${at} for the full time`, why };
+}
 /* most recent earlier day with numbers logged for this same slot */
 function lastLog(n, key) {
   for (let d = n - 1; d > 0; d--) { const l = day(d).log?.[key]; if (l && (l.r || l.w)) return l; }
 }
-const logText = l => [l.r && l.r + ' reps', l.w && 'at ' + l.w].filter(Boolean).join(' ');
+const logText = l => [l.r && l.r + ' reps', l.w && 'at ' + l.w + (num(l.w) ? ' ' + (l.u || pref().unit) : '')].filter(Boolean).join(' ');
 
 /* ---------- drawing ---------- */
 const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5 9-11"/></svg>';
@@ -112,20 +165,22 @@ function rowHTML(m, n, nextKey) {
   const d = day(n), done = d.done?.[m.key], log = d.log?.[m.key];
   if (m.break) return `<li class="break" data-key="${m.key}"><button type="button" class="open" data-rest="${m.key}">
     <strong>${esc(m.n)}</strong><small>${work(m)}</small></button></li>`;
-  const extra = log && (log.r || log.w) ? logText(log) : m.bonus ? 'bonus' : '';
+  const extra = log && (log.r || log.w) ? logText(log) : [m.bonus && 'bonus', m.log && suggest(m, n).short].filter(Boolean).join(', ');
   return `<li class="${done ? 'done' : ''} ${m.key === nextKey ? 'next' : ''}" data-key="${m.key}">
     <div class="row"><button type="button" class="open" data-open="${m.key}" aria-expanded="${opened === m.key}">${thumb(m)}
-      <span><strong>${esc(m.n)}</strong><small>${work(m)}${extra ? ', ' + esc(extra) : ''}</small></span></button>
+      <span><strong>${esc(m.n)}</strong><small>${work(m)}${extra && !m.log ? ', ' + esc(extra) : ''}</small>${extra && m.log ? `<small class="aim">${esc(extra[0].toUpperCase() + extra.slice(1))}</small>` : ''}</span></button>
     <button type="button" class="tick" data-tick="${m.key}" aria-pressed="${!!done}" aria-label="Done: ${esc(m.n)}"><span>${CHECK}</span></button></div>
     ${opened === m.key ? panelHTML(m, n) : ''}</li>`;
 }
 function panelHTML(m, n) {
+  const s = m.log && suggest(m, n);
   const log = day(n).log?.[m.key] || {}, last = lastLog(n, m.key);
   const field = (f, label) => `<label>${label}<input id="${f}-${m.key}" data-log="${f}" data-key="${m.key}" inputmode="decimal" autocomplete="off"
-    value="${esc(log[f] || '')}" placeholder="${last?.[f] ? 'last ' + esc(last[f]) : ''}"></label>`;
+    value="${esc(log[f] || '')}" placeholder="${last?.[f] ? 'last ' + esc(f === 'w' && weight(last) || last[f]) : ''}"></label>`;
   return `<div class="panel"><video data-clip="${m.id}:${m.c}" muted autoplay playsinline aria-label="${esc(m.n)} demo"></video>
     <p class="how">${esc(m.how)}</p>
-    ${m.log ? `<div class="log">${field('r', 'Reps')}${m.log === 'w' ? field('w', 'Weight') : ''}</div>` : ''}
+    ${s ? `<p class="tip"><strong>${esc(s.text)}</strong>${esc(s.why)}</p>` : ''}
+    ${m.log ? `<div class="log">${field('r', 'Reps')}${m.log === 'w' ? field('w', `Weight (${log.u || pref().unit})`) : ''}</div>` : ''}
     <div class="acts">${m.t ? `<button type="button" class="btn" data-start="${m.key}">Start ${clock(m.t[0])}</button>` : ''}
     <button type="button" class="btn hot" data-nextup="${m.key}">Done, next</button></div></div>`;
 }
@@ -169,8 +224,19 @@ function extraHTML() {
     <div class="bar" role="img" aria-label="${c} of ${g.moves.length} done"><i style="width:${c / g.moves.length * 100}%"></i></div></header>
     <ol>${g.moves.map(m => rowHTML(m, n, g.moves.find(x => !d.done?.[x.key])?.key)).join('')}</ol>`;
 }
+function prefsHTML() {
+  const p = pref();
+  const row = (label, key, opts) => `<p id="p-${key}">${label}</p><div class="seg" role="group" aria-labelledby="p-${key}">${opts.map(([v, t]) =>
+    `<button type="button" data-pref="${key}" data-val="${v}" aria-pressed="${p[key] === v}">${t}</button>`).join('')}</div>`;
+  return `<div class="prefs"><h2>Your targets</h2>
+    ${row('Goal', 'goal', [['lean', 'Lean, 12 to 15 reps'], ['size', 'Size, 8 to 10 reps']])}
+    ${row('First-time weights and reps', 'level', [[0, 'Light'], [1, 'Medium'], [2, 'Heavy']])}
+    ${row('Units', 'unit', [['lb', 'lb'], ['kg', 'kg']])}
+    <p class="soft">After you log a move, its suggestion follows your own numbers.</p></div>`;
+}
 function planHTML() {
   return `<header><h1>Classic plan</h1><p class="soft">Tap a day to see its moves. If you miss a day, the plan waits for you.</p></header>
+  ${prefsHTML()}
   ${WEEKS.map((wk, i) => `<div class="week"><h2>Week ${i + 1}<small>Phase ${phase(i + 1)}${wk === recovery ? ', recovery' : ''}</small></h2>
     ${wk.map((ids, j) => { const n = i * 7 + j + 1; return `<button type="button" class="day ${n === cur() ? 'cur' : ''}" data-day="${n}">
       <b>${n}</b><span>${esc(titleOf(ids))}</span><em>${day(n).fin ? 'Done' : n === cur() ? 'Now' : ''}</em></button>`; }).join('')}</div>`).join('')}`;
@@ -298,6 +364,7 @@ view.onclick = e => {
   else if (s.nextup) advance(s.nextup);
   else if (s.start) startTimer(find(s.start), n);
   else if (s.rest) startTimer(find(s.rest), n);
+  else if (s.pref) { put('meta', { ...store.meta, [s.pref]: s.pref === 'level' ? +s.val : s.val }); render(); }
   else if (s.part) { part = s.part; go('extra'); }
   else if (s.day) go('today', +s.day);
   else if (s.act) act(s.act, n);
@@ -318,7 +385,7 @@ view.oninput = e => {
   if (!log) return;
   const n = viewDay(), d = structuredClone(day(n));
   d.log = d.log || {};
-  d.log[key] = { ...d.log[key], [log]: e.target.value.trim() };
+  d.log[key] = { ...d.log[key], [log]: e.target.value.trim(), ...(log === 'w' && { u: d.log[key]?.u || pref().unit }) };
   put('day-' + n, d);
 };
 addEventListener('hashchange', () => go(['plan', 'extra'].find(t => location.hash === '#' + t) || 'today'));

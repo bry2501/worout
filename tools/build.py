@@ -78,6 +78,32 @@ def add_howto(workouts):
         raise SystemExit(f'howto.txt: missing {missing}, not matching any move {unused}')
 
 
+def add_targets(workouts):
+    """Attach kind / fixed reps / counting from targets.txt to every move with numbers to log."""
+    rules, used = {}, set()
+    for line in open(os.path.join(ROOT, 'tools/targets.txt'), encoding='utf-8'):
+        if line.startswith('#') or '|' not in line:
+            continue
+        kind, moves = [x.strip() for x in line.split(' | ')]
+        for item in moves.split('; '):
+            name, _, extra = item.rpartition(', ')
+            if not re.fullmatch(r'each \w+|\d+|timed', extra):
+                name, extra = item, ''
+            t = {'kind': kind}
+            if extra.startswith('each'):
+                t['each'] = extra
+            elif extra:
+                t['aim'] = 0 if extra == 'timed' else int(extra)
+            rules[name] = t
+    logged = {m['n']: m for w in workouts.values() for m in w['moves'] if m.get('log')}
+    if set(rules) != set(logged):
+        raise SystemExit(f'targets.txt does not match the logged moves: {set(rules) ^ set(logged)}')
+    for w in workouts.values():
+        for m in w['moves']:
+            if m.get('log'):
+                m.update(rules[m['n']])
+
+
 def cut(job):
     src, at, out = job
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-threads', '1', '-ss', str(at), '-t', str(CLIP_SECONDS),
@@ -93,6 +119,7 @@ def main():
     a = ap.parse_args()
     ws = parse()
     add_howto(ws)
+    add_targets(ws)
     todo = {k: w for k, w in ws.items() if not a.only or k in a.only.split(',')}
     if a.videos:
         os.makedirs(os.path.join(ROOT, 'clips'), exist_ok=True)

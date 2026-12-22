@@ -1,0 +1,18 @@
+# What to aim for on moves where you log numbers. Kind (starting points are in app.js) | moves
+# After a move: "each arm" / "each leg" / "each side" = reps counted that way,
+# a number = fixed reps whatever the goal, "timed" = work for the time, no rep target.
+row | Heavy pants; Lawnmowers, each arm; Elbows-out lawnmowers, each arm; Reverse grip bent-over rows; Congdon locomotives, timed
+curl | In & out bicep curls; Full supination concentration curls, each arm; Static arm curls, each arm; Crouching Cohen curls; Congdon curls; Twenty-ones, 21; One-arm cross-body curls, each arm; Standing bicep curls; One-arm concentration curls, each arm; Open arm curls; One-arm corkscrew curls, each arm; Curl-up / hammer downs; Hammer curls; In-out hammer curls; Strip-set curls, 8
+press | Alternating shoulder presses, each arm; Deep swimmer's presses; Upright rows; Y-presses
+tricep | Two-arm tricep kickbacks; Flip-grip twist tricep kickbacks; Lying-down tricep extensions; Lying tricep extensions; Side-leaning tricep extensions, each arm; Front-to-back tricep extensions, each arm; Dumbbell cross-body blows, each arm
+overhead | Overhead tricep extensions
+fly | Back flys; Seated bent-over back flys; Two-angle shoulder flys; In & out straight-arm shoulder flys; In & out shoulder flys; Pour flys; Fly-row presses; Slo-mo throws
+light | Scarecrows; Weighted circles, timed; Throw the bomb, each arm
+leg | Calf-raise squats; Step-back lunges, each leg; Alternating side lunges, each leg; Deadlift squats, each leg; Calf raises, 25
+core | Leaning crescent lunges, timed; Squat run, timed; Lunge & reach, timed; Squat X-press, timed; Lunge, kickback, curl, press, timed; Reach high & under push-ups, timed
+pushup | Standard push-ups; Military push-ups; Wide fly push-ups; Two-twitch speed push-ups; Side-to-side push-ups; Slow-motion 3-in-1 push-ups
+hardpushup | Decline push-ups; Diamond push-ups; Dive-bomber push-ups; Plange push-ups; Pike presses; Floor flys; Clap or plyo push-ups; One-arm balance push-ups
+onearm | One-arm push-ups, each arm
+dip | Chair dips
+tririse | Side tri-rises, each side
+pullup | Wide front pull-ups; Reverse grip chin-ups; Closed grip overhand pull-ups; Switch grip pull-ups; Corn cob pull-ups; Towel pull-ups; Chin-ups; Max rep pull-ups
