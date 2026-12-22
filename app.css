@@ -84,3 +84,13 @@ nav button[aria-current]{color:var(--ink);border-color:var(--hot)}
 .day em{font-style:normal;font-size:15px;color:var(--soft)}
 .day.cur{background:var(--hot);color:var(--hotink);border-radius:6px;padding-inline:10px;margin-inline:-10px;width:calc(100% + 20px)}
 .day.cur b,.day.cur em{color:inherit}
+
+.seg{display:flex;gap:4px;padding:4px;margin-bottom:16px;background:var(--panel);border-radius:10px}
+.seg button{flex:1;min-height:44px;border-radius:7px;font-weight:600;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+.link{display:flex;width:100%;min-height:56px;align-items:center;justify-content:space-between;margin-top:20px;padding:8px 14px;border-radius:8px;background:var(--panel);text-align:left}
+.link strong{font-weight:600;font-size:17px}
+.link small{font-size:15px;color:var(--soft)}
+.link+.note{margin-top:12px}
+.how{margin-top:10px;font-size:17px}
+header p:not(.soft){margin-top:8px}

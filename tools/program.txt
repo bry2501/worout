@@ -2,9 +2,11 @@
 # Name | video second where the move starts | work
 # work: 45 = seconds, 45+43 = one timer per side/part, 25r = reps, 25r/s = reps per side
 # Options after a 4th bar: clip=<video second> (picks the reminder clip), w = log weight, r = log reps, break, bonus
+# shared = covered by the shared warm-up / cool-down at the end, so not listed in the workout.
+#   Keep those lines: saved ticks and logs are keyed by a move's position in its workout.
 # Repeated names in a workout share the first one's clip.
 ## cb | Chest & Back | P90X 01 - Chest & Back | push-up bars, pull-up bar, weights
-Warm-up | 56 | 540 | clip=101
+Warm-up | 56 | 540 | clip=101 shared
 Standard push-ups | 638 | 60 | r clip=647
 Wide front pull-ups | 732 | 60 | r clip=753
 Military push-ups | 812 | 38 | r clip=829
@@ -34,9 +36,9 @@ Lawnmowers | 2632 | 23+27 | w
 Diamond push-ups | 2746 | 40 | r
 Back flys | 2858 | 43 | w
 Dive-bomber push-ups | 2928 | 69 | r
-Cool down | 3018 | 202 | clip=3075
+Cool down | 3018 | 202 | clip=3075 shared
 ## ply | Plyometrics | P90X 02 - Plyometrics | mat, water, towel
-Warm-up and stretch | 48 | 570 | clip=141
+Warm-up and stretch | 48 | 570 | clip=141 shared
 Jump squats | 638 | 30 | clip=653
 Run stance squats | 702 | 30 | clip=705
 Airborne Heisman | 748 | 30 | clip=757
@@ -85,9 +87,9 @@ Water break | 2974 | 30 | break
 Pitch and catch | 3024 | 30+30 | bonus clip=3030
 Jump shots | 3100 | 30+30 | bonus clip=3100
 Football hero | 3181 | 60 | bonus clip=3184
-Cool down | 3263 | 303 | clip=3356
+Cool down | 3263 | 303 | clip=3356 shared
 ## sa | Shoulders & Arms | P90X 03 - Shoulders & Arms | weights, chair
-Warm-up | 50 | 595 | clip=131
+Warm-up | 50 | 595 | clip=131 shared
 Alternating shoulder presses | 676 | 50 | w clip=678
 In & out bicep curls | 750 | 45 | w clip=752
 Two-arm tricep kickbacks | 820 | 34 | w clip=823
@@ -122,7 +124,7 @@ Side tri-rises | 2976 | 58+47 | r bonus clip=2979
 In & out straight-arm shoulder flys | 3114 | 41 | w bonus
 Congdon curls | 3178 | 56 | w bonus
 Side tri-rises | 3270 | 59+59 | r bonus
-Cool down | 3424 | 209 | clip=3481
+Cool down | 3424 | 209 | clip=3481 shared
 ## yoga | Yoga X | P90X 04 - Yoga X | mat, blocks
 Mountain pose | 150 | 10 | clip=151
 Wide-leg hamstring stretch | 164 | 40 | clip=174
@@ -180,7 +182,7 @@ Shavasana (corpse pose) | 5320 | 60 | clip=5355
 Fetus pose | 5430 | 20 | clip=5437
 Lotus meditation pose | 5472 | 95 | clip=5537
 ## lb | Legs & Back | P90X 05 - Legs & Back | pull-up bar, chair, weights
-Warm-up | 50 | 600 | clip=95
+Warm-up | 50 | 600 | clip=95 shared
 Balance lunges | 672 | 102 | clip=724
 Calf-raise squats | 814 | 78 | w clip=819
 Reverse grip chin-ups | 930 | 41 | r clip=935
@@ -205,9 +207,9 @@ Calf raises | 2828 | 161 | w clip=2933
 Closed grip overhand pull-ups | 3010 | 34 | r
 80-20 Siebers speed squats | 3090 | 84 | clip=3114
 Switch grip pull-ups | 3232 | 78 | r
-Cool down | 3332 | 258 | clip=3401
+Cool down | 3332 | 258 | clip=3401 shared
 ## kenpo | Kenpo X | P90X 06 - Kenpo X | gloves optional
-Warm-up and stretch | 48 | 710 | clip=105
+Warm-up and stretch | 48 | 710 | clip=105 shared
 Twist & pivot | 782 | 25r/s | clip=799
 Twist & pivot with hook & uppercut | 852 | 25r/s | clip=869
 Jabs | 916 | 30r/s | clip=928
@@ -239,7 +241,7 @@ Back knuckle / ball kick / back kick | 2976 | 10r/s | clip=2993
 Hook / uppercut / low side kick | 3070 | 10r/s | clip=3102
 Elbow series | 3144 | 30r | clip=3146
 Vertical punches | 3226 | 50r | clip=3248
-Cool down | 3310 | 278 | clip=3415
+Cool down | 3310 | 278 | clip=3415 shared
 ## xs | X Stretch | P90X 07 - X Stretch | mat, blocks
 Sun salutations | 102 | 225 | clip=135
 Neck stretch | 342 | 21+32 | clip=351
@@ -274,8 +276,8 @@ Downward dog & calf stretch | 3298 | 54 | clip=3325
 Upward dog & ankle stretch | 3368 | 33 | clip=3368
 Child's pose & side stretch | 3418 | 84 | clip=3460
 ## core | Core Synergistics | P90X 08 - Core Synergistics | weights, mat, towel
-Warm-up | 45 | 388 | clip=138
-Ballistic stretch | 435 | 209 | clip=492
+Warm-up | 45 | 388 | clip=138 shared
+Ballistic stretch | 435 | 209 | clip=492 shared
 Stacked foot / staggered hands push-ups | 668 | 64 | clip=672
 Banana rolls | 744 | 119 | clip=753
 Leaning crescent lunges | 880 | 132 | w clip=961
@@ -300,9 +302,9 @@ Dreya roll | 2850 | 61 | clip=2853
 Plank to chaturanga iso | 2944 | 64 | clip=2983
 Halfback | 3022 | 60 | clip=3043
 Table dip leg raises | 3118 | 56 | clip=3121
-Cool down | 3192 | 306 | clip=3285
+Cool down | 3192 | 306 | clip=3285 shared
 ## cst | Chest, Shoulders & Triceps | P90X 09 - Chest & Shoulders & Triceps | push-up bars, chair, weights
-Warm-up | 50 | 530 | clip=131
+Warm-up | 50 | 530 | clip=131 shared
 Slow-motion 3-in-1 push-ups | 618 | 143 | r clip=639
 In & out shoulder flys | 786 | 44 | w clip=787
 Chair dips | 868 | 50 | r clip=870
@@ -328,9 +330,9 @@ Front-to-back tricep extensions | 2744 | 82 | w clip=2750
 One-arm balance push-ups | 2842 | 91 | r clip=2859
 Fly-row presses | 2956 | 122 | w clip=2977
 Dumbbell cross-body blows | 3106 | 57 | w clip=3127
-Cool down | 3198 | 215 | clip=3255
+Cool down | 3198 | 215 | clip=3255 shared
 ## bb | Back & Biceps | P90X 10 - Back & Biceps | pull-up bar, weights, towel
-Warm-up | 50 | 545 | clip=119
+Warm-up | 50 | 545 | clip=119 shared
 Wide front pull-ups | 628 | 55 | r clip=643
 Lawnmowers | 706 | 31+32 | w clip=712
 Twenty-ones | 800 | 57 | w clip=821
@@ -356,7 +358,7 @@ Max rep pull-ups | 2476 | 56 | r clip=2479
 Superman | 2576 | 72 | clip=2605
 In-out hammer curls | 2690 | 97 | w clip=2767
 Strip-set curls | 2842 | 24+31+25+21 | w clip=2848
-Cool down | 3028 | 133 | clip=3073
+Cool down | 3028 | 133 | clip=3073 shared
 ## abs | Ab Ripper X | P90X 12 - Ab Ripper X | mat
 In & outs | 57 | 25 | clip=63
 Bicycles | 94 | 26+31 | clip=94
@@ -370,3 +372,26 @@ Oblique V-ups | 678 | 33+33 | clip=681
 Leg climbs | 790 | 37+35 | clip=791
 Mason twist | 890 | 50 | clip=897
 Cool down & stretch | 952 | 51 | clip=964
+## warm | Warm-up | P90X 01 - Chest & Back |
+March in place | 56 | 45 | clip=66
+Jog in place | 101 | 50 | clip=128
+Jumping jacks | 152 | 25 | clip=154
+Run lunges | 177 | 26 | clip=178
+Head rolls | 205 | 40 | clip=213
+Big arm sweeps, wide stance | 249 | 22 | clip=259
+Wide squat, open the arms | 272 | 24 | clip=273
+Standing side stretch | 300 | 18+18 | clip=303
+Arm circles, both directions | 340 | 88 | clip=396
+Huggers | 432 | 20 | clip=442
+Single-arm circles | 452 | 9+9 | clip=453
+Reach up, forward, elbows back | 470 | 18 | clip=476
+Shoulder, then triceps stretch | 490 | 30+22 | clip=507
+Neck stretch, hand behind back | 546 | 22+22 | clip=550
+## cool | Cool down | P90X 01 - Chest & Back |
+Easy march, shake it out | 3024 | 26 | clip=3037
+Huggers | 3050 | 20 | clip=3062
+Single-arm circles | 3072 | 14+14 | clip=3080
+Standing side stretch | 3102 | 10+10 | clip=3103
+Wide-leg forward fold | 3130 | 25 | clip=3134
+Cat stretch | 3156 | 30 | clip=3180
+Child's pose | 3188 | 37 | clip=3188

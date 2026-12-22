@@ -69,7 +69,8 @@ async function connect() {
 }
 
 /* ---------- which day is showing ---------- */
-let tab = location.hash === '#plan' ? 'plan' : 'today';
+let tab = ['plan', 'extra'].find(t => location.hash === '#' + t) || 'today';
+let part = 'warm';  // section showing in the warm-up & abs tab
 let peek = 0;       // a day opened from the plan, or 0 for the current one
 let opened = '';    // key of the expanded move
 const cur = () => Math.min(store.meta.cur, LAST + 1);
@@ -79,9 +80,17 @@ const isToday = ts => ts && new Date(ts).toDateString() === new Date().toDateStr
 function listFor(n) {
   let ids = DAYS[n - 1];
   if (ids[0] === 'rest') ids = day(n).stretch ? ['xs'] : [];
-  return ids.map(id => ({ id, w: WORKOUTS[id], moves: WORKOUTS[id].moves.map((m, i) => ({ ...m, id, key: `${id}-${i}` })) }));
+  return ids.filter(id => id !== 'abs').map(group);
 }
-const movesFor = n => listFor(n).flatMap(g => g.moves);
+/* keys use the position before filtering, so saved ticks and logs keep matching */
+const group = id => ({ id, w: WORKOUTS[id], moves: WORKOUTS[id].moves.map((m, i) => ({ ...m, id, key: `${id}-${i}` })).filter(m => !m.shared) });
+const hasAbs = n => DAYS[n - 1]?.includes('abs');
+/* finished earlier today: the next day is up, but today isn't over */
+const justDone = () => cur() > 1 && isToday(day(cur() - 1).fin) && !day(cur()).go;
+/* the warm-up & abs tab always belongs to the day being trained, so a late cool down doesn't tick off tomorrow's */
+const viewDay = () => tab === 'extra' ? Math.min(justDone() ? cur() - 1 : cur(), LAST) : shown();
+const viewGroups = () => tab === 'extra' ? [group(part)] : listFor(viewDay());
+const viewMoves = () => viewGroups().flatMap(g => g.moves);
 
 function work(m) {
   if (m.reps) return m.reps + ' reps' + (m.sides ? ' each side' : '');
@@ -115,6 +124,7 @@ function panelHTML(m, n) {
   const field = (f, label) => `<label>${label}<input id="${f}-${m.key}" data-log="${f}" data-key="${m.key}" inputmode="decimal" autocomplete="off"
     value="${esc(log[f] || '')}" placeholder="${last?.[f] ? 'last ' + esc(last[f]) : ''}"></label>`;
   return `<div class="panel"><video data-clip="${m.id}:${m.c}" muted autoplay playsinline aria-label="${esc(m.n)} demo"></video>
+    <p class="how">${esc(m.how)}</p>
     ${m.log ? `<div class="log">${field('r', 'Reps')}${m.log === 'w' ? field('w', 'Weight') : ''}</div>` : ''}
     <div class="acts">${m.t ? `<button type="button" class="btn" data-start="${m.key}">Start ${clock(m.t[0])}</button>` : ''}
     <button type="button" class="btn hot" data-nextup="${m.key}">Done, next</button></div></div>`;
@@ -126,10 +136,9 @@ function minutes(moves) {
 function todayHTML() {
   const n = shown();
   if (!peek && n > LAST) return `<header><h1>All 13 weeks done</h1><p class="soft">Open Plan to look back at any day, or pick a day to start again from.</p></header>`;
-  const justDone = !peek && n > 1 && isToday(day(n - 1).fin) && !day(n).go;
   const w = weekOf(n), where = `Week ${w}, day ${(n - 1) % 7 + 1}`;
-  if (justDone) return `<header><p class="soft">Today is done</p><h1>${esc(titleOf(DAYS[n - 2]))}</h1></header>
-    <div class="note"><p>Next up: <strong>${esc(titleOf(DAYS[n - 1]))}</strong></p>
+  if (!peek && justDone()) return `<header><p class="soft">Today is done</p><h1>${esc(titleOf(DAYS[n - 2]))}</h1></header>
+    ${hasAbs(n - 1) ? absLink(n - 1) : ''}<div class="note"><p>Next up: <strong>${esc(titleOf(DAYS[n - 1]))}</strong></p>
     <button type="button" class="btn" data-act="go">Show it now</button>
     <button type="button" class="btn" data-act="undo">Reopen today's workout</button></div>`;
   const d = day(n), groups = listFor(n), all = groups.flatMap(g => g.moves).filter(m => !m.break);
@@ -142,12 +151,23 @@ function todayHTML() {
     <button type="button" class="btn" data-act="stretch">Do X Stretch instead</button></div>`;
   const gear = [...new Set(groups.flatMap(g => g.w.gear.split(', ')))].join(', ');
   return `<header><p class="soft">${where}, about ${minutes(groups.flatMap(g => g.moves))} min of work</p>
-    <h1>${esc(groups.map(g => g.w.title).join(' + '))}</h1><p class="soft">You need: ${esc(gear)}</p>
+    <h1>${esc(groups.map(g => g.w.title).join(' + '))}</h1><p>${esc(groups[0].w.about)}</p><p class="soft">You need: ${esc(gear)}</p>
     <div class="bar" role="img" aria-label="${doneN} of ${all.length} done"><i style="width:${doneN / all.length * 100}%"></i></div></header>${peekNote}
-    ${groups.map(g => `<section>${groups.length > 1 ? `<h2>${esc(g.w.title)}</h2>` : ''}<ol>${g.moves.map(m => rowHTML(m, n, next)).join('')}</ol></section>`).join('')}
-    <div class="finish">${d.fin ? '<button type="button" class="btn" data-act="unfinish">Finished. Mark as not finished</button>'
+    ${groups.map(g => `<section><ol>${g.moves.map(m => rowHTML(m, n, next)).join('')}</ol></section>`).join('')}
+    ${hasAbs(n) && n === cur() ? absLink(n) : ''}<div class="finish">${d.fin ? '<button type="button" class="btn" data-act="unfinish">Finished. Mark as not finished</button>'
       : `<button type="button" class="btn ${doneN === all.length ? 'hot' : ''}" data-act="finish">Finish workout</button>`}
     ${d.stretch && !d.fin ? '<button type="button" class="btn" data-act="nostretch">Rest instead</button>' : ''}</div>`;
+}
+const absDone = n => group('abs').moves.every(m => day(n).done?.[m.key]);
+const absLink = n => `<button type="button" class="link" data-part="abs"><strong>Ab Ripper X</strong><small>${absDone(n) ? 'Done' : 'Also today'}</small></button>`;
+function extraHTML() {
+  const n = viewDay(), g = group(part), d = day(n), c = g.moves.filter(m => d.done?.[m.key]).length;
+  const note = part === 'warm' ? 'Before any workout except yoga and X Stretch' : part === 'cool' ? 'After any workout except yoga and X Stretch'
+    : hasAbs(n) ? 'On the plan today' : 'Not on the plan today';
+  return `<div class="seg">${['warm', 'abs', 'cool'].map(p => `<button type="button" data-part="${p}" aria-pressed="${p === part}">${WORKOUTS[p].title}</button>`).join('')}</div>
+    <header><h1>${g.w.title}</h1><p class="soft">${note}, about ${minutes(g.moves)} min</p><p>${esc(g.w.about)}</p>
+    <div class="bar" role="img" aria-label="${c} of ${g.moves.length} done"><i style="width:${c / g.moves.length * 100}%"></i></div></header>
+    <ol>${g.moves.map(m => rowHTML(m, n, g.moves.find(x => !d.done?.[x.key])?.key)).join('')}</ol>`;
 }
 function planHTML() {
   return `<header><h1>Classic plan</h1><p class="soft">Tap a day to see its moves. If you miss a day, the plan waits for you.</p></header>
@@ -157,11 +177,11 @@ function planHTML() {
 }
 function render() {
   const y = view.scrollTop;
-  view.innerHTML = tab === 'plan' ? planHTML() : todayHTML();
+  view.innerHTML = tab === 'plan' ? planHTML() : tab === 'extra' ? extraHTML() : todayHTML();
   view.scrollTop = y;
   document.querySelectorAll('nav button').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   playClip();
-  if (tab === 'today') for (const g of listFor(Math.min(shown(), LAST))) load(g.id);
+  if (tab === 'extra' || tab === 'today' && shown() <= LAST) for (const g of viewGroups()) load(g.id);
 }
 function go(t, n = 0) {
   tab = t; peek = n === cur() ? 0 : n; opened = '';
@@ -189,7 +209,7 @@ async function playClip() {
 }
 /* redraw one row (and progress) without touching the others */
 function redraw(...keys) {
-  const n = shown(), moves = movesFor(n), work = moves.filter(m => !m.break), done = day(n).done || {};
+  const n = viewDay(), moves = viewMoves(), work = moves.filter(m => !m.break), done = day(n).done || {};
   const next = work.find(m => !done[m.key])?.key;
   for (const key of new Set(keys)) {
     const li = view.querySelector(`li[data-key="${key}"]`), m = moves.find(x => x.key === key);
@@ -210,7 +230,7 @@ function open(key) {
     view.querySelector(`li[data-key="${key}"]`)?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
 }
-function setDone(key, on, n = shown()) {
+function setDone(key, on, n = viewDay()) {
   const d = structuredClone(day(n));
   d.done = d.done || {};
   if (on) d.done[key] = 1; else delete d.done[key];
@@ -218,7 +238,7 @@ function setDone(key, on, n = shown()) {
 }
 function advance(key) {
   setDone(key, true);
-  const l = movesFor(shown()).filter(m => !m.break), done = day(shown()).done;
+  const l = viewMoves().filter(m => !m.break), done = day(viewDay()).done;
   const i = l.findIndex(m => m.key === key), m = l.slice(i + 1).find(x => !done[x.key]);
   open(m ? m.key : '');
 }
@@ -247,7 +267,7 @@ function tick() {
   $('timer').hidden = false;
   $('timer').classList.toggle('rest', !!(st.rest || T.m.break));
   $('tname').textContent = T.m.n;
-  $('tpart').textContent = st.rest ? 'Switch sides or reset' : T.m.t.length > 1 ? `Part ${st.i + 1} of ${T.m.t.length}` : '';
+  $('tpart').textContent = st.rest ? 'Switch sides or reset' : T.m.t.length > 1 ? `Part ${st.i + 1} of ${T.m.t.length}` : T.m.break ? T.m.how || '' : '';
   $('tleft').textContent = clock(s);
   $('tpause').textContent = T.left ? 'Resume' : 'Pause';
   $('fill').style.transform = `scaleX(${1 - Math.max(0, ms) / (st.s * 1000)})`;
@@ -259,7 +279,7 @@ function tick() {
   const { m, n } = T;
   stopTimer();
   if (m.break) return;
-  if (tab === 'today' && n === shown()) {
+  if (tab !== 'plan' && n === viewDay() && viewMoves().some(x => x.key === m.key)) {
     /* moves with numbers to log stay open so you can type them in */
     if (m.log || opened !== m.key) { setDone(m.key, true); redraw(m.key); } else advance(m.key);
   } else setDone(m.key, true, n);
@@ -272,12 +292,13 @@ document.querySelector('nav').onclick = e => { const t = e.target.dataset.tab; i
 view.onclick = e => {
   const b = e.target.closest('button');
   if (!b) return;
-  const s = b.dataset, n = shown(), find = k => movesFor(n).find(m => m.key === k);
+  const s = b.dataset, n = viewDay(), find = k => viewMoves().find(m => m.key === k);
   if (s.open) open(opened === s.open ? '' : s.open);
   else if (s.tick) { setDone(s.tick, !day(n).done?.[s.tick]); redraw(s.tick); }
   else if (s.nextup) advance(s.nextup);
   else if (s.start) startTimer(find(s.start), n);
   else if (s.rest) startTimer(find(s.rest), n);
+  else if (s.part) { part = s.part; go('extra'); }
   else if (s.day) go('today', +s.day);
   else if (s.act) act(s.act, n);
 };
@@ -295,12 +316,12 @@ function act(a, n) {
 view.oninput = e => {
   const { log, key } = e.target.dataset;
   if (!log) return;
-  const n = shown(), d = structuredClone(day(n));
+  const n = viewDay(), d = structuredClone(day(n));
   d.log = d.log || {};
   d.log[key] = { ...d.log[key], [log]: e.target.value.trim() };
   put('day-' + n, d);
 };
-addEventListener('hashchange', () => go(location.hash === '#plan' ? 'plan' : 'today'));
+addEventListener('hashchange', () => go(['plan', 'extra'].find(t => location.hash === '#' + t) || 'today'));
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); else if (!T && document.activeElement?.tagName !== 'INPUT') render(); });
 
 render();

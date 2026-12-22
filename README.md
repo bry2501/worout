@@ -3,7 +3,8 @@
 A phone-first web app for following the 13-week P90X Classic schedule without playing the videos.
 
 - **Today** opens straight on the current day's moves, in order, with the time or reps for each.
-- Tap a move for a 6-second reminder clip, a countdown timer, and rep/weight fields that show last time's numbers.
+- Tap a move for a 6-second reminder clip, a short how-to, a countdown timer, and rep/weight fields that show last time's numbers.
+- **Warm-up & Abs** holds the one shared warm-up, Ab Ripper X and the cool down, so they aren't repeated in every workout.
 - **Plan** lists all 13 weeks. The current day only moves on when you finish it, so missed days don't get lost.
 
 Plain HTML, CSS and JavaScript; nothing to install.
@@ -13,6 +14,7 @@ Plain HTML, CSS and JavaScript; nothing to install.
 | File | What it is |
 | --- | --- |
 | `tools/program.txt` | Every workout's moves, times, reps and clip positions. Edit this one. |
+| `tools/howto.txt` | The how-to text for each move, and a summary of each workout. |
 | `tools/build.py` | Turns it into `program.js`, and cuts the clips. |
 | `app.js`, `app.css`, `index.html` | The app. The weekly schedule is at the top of `app.js`. |
 

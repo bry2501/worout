@@ -34,7 +34,7 @@ def parse():
             for o in opts:
                 if o in ('w', 'r'):
                     m['log'] = o
-                elif o in ('break', 'bonus'):
+                elif o in ('break', 'bonus', 'shared'):
                     m[o] = 1
                 elif o.startswith('clip='):
                     m['c'] = len(w['clips'])
@@ -43,6 +43,39 @@ def parse():
                 m['c'] = next(x['c'] for x in w['moves'] if x['n'] == name)
             w['moves'].append(m)
     return workouts
+
+
+def add_howto(workouts):
+    """Attach the text in howto.txt; every listed move and workout must have some."""
+    text, sec, used = {}, None, set()
+    for line in open(os.path.join(ROOT, 'tools/howto.txt'), encoding='utf-8'):
+        line = line.strip()
+        if line.startswith('## '):
+            sec = line[3:]
+        elif line.startswith('> '):
+            text[sec, '>'] = line[2:]
+        elif line and not line.startswith('#'):
+            name, how = [x.strip() for x in line.split(' | ')]
+            if (sec, name) in text:
+                raise SystemExit(f'Described twice: {sec} / {name}')
+            text[sec, name] = how
+    missing = []
+
+    def find(wid, name):
+        for k in ((wid, name), ('any', name)):
+            if k in text:
+                used.add(k)
+                return text[k]
+        missing.append(f'{wid} / {name}')
+
+    for wid, w in workouts.items():
+        w['about'] = find(wid, '>')
+        for m in w['moves']:
+            if not m.get('shared') and m['n'] != 'Water break':
+                m['how'] = find(wid, m['n'].removesuffix(', other side'))
+    unused = [' / '.join(k) for k in text if k not in used]
+    if missing or unused:
+        raise SystemExit(f'howto.txt: missing {missing}, not matching any move {unused}')
 
 
 def cut(job):
@@ -59,6 +92,7 @@ def main():
     ap.add_argument('--only', help='comma-separated workout ids to re-cut, e.g. yoga,core')
     a = ap.parse_args()
     ws = parse()
+    add_howto(ws)
     todo = {k: w for k, w in ws.items() if not a.only or k in a.only.split(',')}
     if a.videos:
         os.makedirs(os.path.join(ROOT, 'clips'), exist_ok=True)
