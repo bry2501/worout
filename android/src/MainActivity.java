@@ -31,6 +31,7 @@ public class MainActivity extends Activity {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Runnable sleep = () -> getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     private long awakeUntil;
+    private int crashes;
     private FrameLayout frame;
     private WebView web;
     private SharedPreferences prefs;
@@ -87,7 +88,8 @@ public class MainActivity extends Activity {
             public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
                 frame.removeView(v);
                 v.destroy();
-                openPage();                                          // progress is already saved
+                if (++crashes < 4) openPage();                       // progress is already saved
+                else finish();
                 return true;
             }
         });
