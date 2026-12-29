@@ -2,3 +2,7 @@ clips/
 *.mp4
 *.pdf
 __pycache__/
+android/out/
+*.apk
+*.jks
+*.keystore

@@ -17,8 +17,10 @@ const titleOf = ids => ids[0] === 'rest' ? 'Rest or X Stretch' : ids.map(i => WO
 
 /* ---------- saved state: this device first, then the account ---------- */
 const KEY = 'classic-13wk';
+const app = window.Android;                        // set only inside the Android app
+const saved = () => app?.load() || localStorage.getItem(KEY) || '{}';
 let store = { meta: { cur: 1, u: 0 } };            // meta, day-1 .. day-91
-try { store = { ...store, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
+try { store = { ...store, ...JSON.parse(saved()) }; } catch {}
 let base = {};                                     // u of the account's copy each doc was last level with
 try { base = JSON.parse(localStorage.getItem(KEY + '-base') || '{}'); } catch {}
 let remote = null;
@@ -33,7 +35,7 @@ function put(id, data) {
   clearTimeout(put.t);
   put.t = setTimeout(flush, 700);
 }
-function persist() { try { localStorage.setItem(KEY, JSON.stringify(store)); localStorage.setItem(KEY + '-base', JSON.stringify(base)); } catch {} }
+function persist() { app?.save(JSON.stringify(store)); try { localStorage.setItem(KEY, JSON.stringify(store)); localStorage.setItem(KEY + '-base', JSON.stringify(base)); } catch {} }
 async function flush() {
   if (!remote || busy) return;
   busy = true;
@@ -57,6 +59,18 @@ function merge(id, theirs, mine) {
   const log = { ...theirs.log };
   for (const k in mine.log) log[k] = { ...log[k], ...mine.log[k] };
   return { ...theirs, ...mine, done: { ...theirs.done, ...mine.done }, log };
+}
+/* a copy of everything, as text, to carry progress between the web page and the Android app */
+function takeIn(text) {
+  let from;
+  try { from = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch { return false; }
+  const ids = Object.keys(from || {}).filter(k => /^(meta|day-([1-9]|[1-8]\d|9[01]))$/.test(k) && from[k] && typeof from[k] === 'object');
+  if (!ids.length) return false;
+  for (const id of ids) {
+    const mine = store[id], { u, ...theirs } = from[id];
+    put(id, !mine?.u ? theirs : (u || 0) > mine.u ? merge(id, mine, theirs) : merge(id, theirs, mine));
+  }
+  return true;
 }
 async function connect() {
   const [db, user] = await Promise.all([window.claude?.use?.('db'), window.claude?.use?.('user')]);
@@ -192,7 +206,7 @@ function rowHTML(m, n, nextKey) {
 function panelHTML(m, n) {
   const s = m.log && suggest(m, n);
   const log = day(n).log?.[m.key] || {}, last = lastLog(n, m.key);
-  const field = (f, label) => `<label>${label}<input id="${f}-${m.key}" data-log="${f}" data-key="${m.key}" inputmode="decimal" autocomplete="off"
+  const field = (f, label) => `<label>${label}<input id="${f}-${m.key}" data-log="${f}" data-key="${m.key}" inputmode="decimal" autocomplete="off" enterkeyhint="${f === 'r' && m.log === 'w' ? 'next' : 'done'}"
     value="${esc(log[f] || '')}" placeholder="${last?.[f] ? 'last ' + esc(f === 'w' && weight(last) || last[f]) : ''}"></label>`;
   return `<div class="panel"><video data-clip="${m.id}:${m.c}" muted autoplay playsinline aria-label="${esc(m.n)} demo"></video>
     <p class="how">${esc(m.how)}</p>
@@ -241,6 +255,7 @@ function extraHTML() {
     <div class="bar" role="img" aria-label="${c} of ${g.moves.length} done"><i style="width:${c / g.moves.length * 100}%"></i></div></header>
     <ol>${g.moves.map(m => rowHTML(m, n, g.moves.find(x => !d.done?.[x.key])?.key)).join('')}</ol>`;
 }
+let moving = '';     // last message in the move-progress box
 function prefsHTML() {
   const p = pref();
   const row = (label, key, opts) => `<p id="p-${key}">${label}</p><div class="seg" role="group" aria-labelledby="p-${key}">${opts.map(([v, t]) =>
@@ -249,7 +264,13 @@ function prefsHTML() {
     ${row('Goal', 'goal', [['lean', 'Lean, 12 to 15 reps'], ['size', 'Size, 8 to 10 reps']])}
     ${row('First-time weights and reps', 'level', [[0, 'Light'], [1, 'Medium'], [2, 'Heavy']])}
     ${row('Units', 'unit', [['lb', 'lb'], ['kg', 'kg']])}
-    <p class="soft">After you log a move, its suggestion follows your own numbers.</p></div>`;
+    <p class="soft">After you log a move, its suggestion follows your own numbers.</p></div>
+    <details class="prefs move"${moving ? ' open' : ''}><summary>Move or back up my progress</summary>
+    <p class="soft">Copy it here, then paste it in the app on your other device, or keep it in a note. Pasting adds to what's there.</p>
+    <button type="button" class="btn" data-act2="copy">Copy my progress</button>
+    <label for="paste">Paste progress here</label><textarea id="paste" rows="3" autocomplete="off" spellcheck="false"></textarea>
+    <button type="button" class="btn" data-act2="paste">Add pasted progress</button>
+    <p id="moved" role="status">${esc(moving)}</p></details>`;
 }
 function planHTML() {
   return `<header><h1>Classic plan</h1><p class="soft">Tap a day to see its moves. If you miss a day, the plan waits for you.</p></header>
@@ -267,7 +288,7 @@ function render() {
   if (tab === 'extra' || tab === 'today' && shown() <= LAST) for (const g of viewGroups()) load(g.id);
 }
 function go(t, n = 0) {
-  tab = t; peek = n === cur() ? 0 : n; opened = '';
+  tab = t; peek = n === cur() ? 0 : n; opened = ''; moving = '';
   render();
   view.scrollTop = 0;
   if (t === 'plan') view.querySelector('.cur')?.scrollIntoView({ block: 'center' });
@@ -341,11 +362,14 @@ function beep(freq, len = .15) {
 function startTimer(m, n) {
   try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {}
   navigator.wakeLock?.request('screen').then(l => { lock?.release(); lock = l; if (!T) { l.release(); lock = null; } }).catch(() => {});
-  const steps = [];
+  const steps = m.break ? [] : [{ s: 5, ready: 1, rest: 1 }];
   m.t.forEach((s, i) => { if (i) steps.push({ s: 6, rest: 1 }); steps.push({ s, i }); });
   stopTimer();
+  if (!m.break) beep(440);
+  app?.awake(steps.reduce((a, x) => a + x.s, 0) + 600);
   T = { m, n, steps, at: 0, end: Date.now() + steps[0].s * 1000, left: 0, beeped: 0, h: setInterval(tick, 200) };
   tick();
+  view.scrollTop += $('timer').offsetHeight;       // the bar takes room at the bottom; keep the same buttons in view
 }
 function stopTimer() { if (T) clearInterval(T.h); T = null; $('timer').hidden = true; lock?.release(); lock = null; }
 function tick() {
@@ -354,7 +378,7 @@ function tick() {
   $('timer').hidden = false;
   $('timer').classList.toggle('rest', !!(st.rest || T.m.break));
   $('tname').textContent = T.m.n;
-  $('tpart').textContent = st.rest ? 'Switch sides or reset' : T.m.t.length > 1 ? `Part ${st.i + 1} of ${T.m.t.length}` : T.m.break ? T.m.how || '' : '';
+  $('tpart').textContent = st.ready ? 'Get ready' : st.rest ? 'Switch sides or reset' : T.m.t.length > 1 ? `Part ${st.i + 1} of ${T.m.t.length}` : T.m.break ? T.m.how || '' : '';
   $('tleft').textContent = clock(s);
   $('tpause').textContent = T.left ? 'Resume' : 'Pause';
   $('fill').style.transform = `scaleX(${1 - Math.max(0, ms) / (st.s * 1000)})`;
@@ -362,7 +386,7 @@ function tick() {
   if (s <= 3 && s > 0 && T.beeped !== s) { T.beeped = s; beep(660); }
   if (ms > 0) return;
   beep(990, .5); navigator.vibrate?.(300);
-  if (T.at < T.steps.length - 1) { T.at++; T.beeped = 0; T.end = Date.now() + T.steps[T.at].s * 1000; return; }
+  if (T.at < T.steps.length - 1) { T.at++; T.beeped = 0; T.end += T.steps[T.at].s * 1000; return; }
   const { m, n } = T;
   stopTimer();
   if (m.break) return;
@@ -388,8 +412,21 @@ view.onclick = e => {
   else if (s.pref) { put('meta', { ...store.meta, [s.pref]: s.pref === 'level' ? +s.val : s.val }); render(); }
   else if (s.part) { part = s.part; go('extra'); }
   else if (s.day) go('today', +s.day);
+  else if (s.act2) move(s.act2);
   else if (s.act) act(s.act, n);
 };
+async function move(a) {
+  if (a === 'paste') {
+    const ok = takeIn($('paste').value);
+    moving = ok ? `Added. You're on day ${cur()}.` : "That doesn't look like copied progress. Copy it again and paste all of it.";
+    if (ok) return render();
+  } else {
+    const text = JSON.stringify(store);
+    try { if (app) app.copy(text); else await navigator.clipboard.writeText(text); moving = 'Copied.'; }
+    catch { $('paste').value = text; $('paste').select(); moving = document.execCommand('copy') ? 'Copied.' : 'Select the text above and copy it.'; }
+  }
+  $('moved').textContent = moving;
+}
 function act(a, n) {
   const d = structuredClone(day(n)), meta = c => put('meta', { ...store.meta, cur: c });
   if (a === 'finish') { stopTimer(); put('day-' + n, { ...d, fin: Date.now() }); if (n === cur()) meta(n + 1); }
@@ -408,6 +445,18 @@ view.oninput = e => {
   d.log = d.log || {};
   d.log[key] = { ...d.log[key], [log]: e.target.value.trim(), ...(log === 'w' && { u: d.log[key]?.u || pref().unit }) };
   put('day-' + n, d);
+};
+view.onkeydown = e => {
+  if (e.key !== 'Enter' || !e.target.dataset.log) return;
+  const next = e.target.dataset.log === 'r' && $('w-' + e.target.dataset.key);
+  next ? next.focus() : e.target.blur();
+};
+/* Android's back button: close the open move, then go to today, then leave the app */
+window.onBack = () => {
+  if (opened) open('');
+  else if (tab !== 'today' || peek) go('today');
+  else return false;
+  return true;
 };
 addEventListener('hashchange', () => go(['plan', 'extra'].find(t => location.hash === '#' + t) || 'today'));
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); else if (!T && document.activeElement?.tagName !== 'INPUT') render(); });

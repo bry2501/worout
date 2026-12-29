@@ -102,3 +102,10 @@ header p:not(.soft){margin-top:8px}
 .prefs p{margin-top:12px}
 .prefs .seg{margin:6px 0 0}
 .break .open{width:100%}
+.move summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.move summary::before{content:"+";width:22px;font-size:20px}
+.move[open] summary::before{content:"\2212"}
+.move .btn{width:100%;margin-top:10px}
+.move label{display:block;margin-top:16px}
+.move textarea{width:100%;margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:15px/1.4 Barlow,sans-serif;resize:none}
+@supports not (color:light-dark(#fff,#000)){:root{color-scheme:dark;--bg:#15191d;--ink:#f1f3f4;--soft:#a3adb5;--line:#2c3339;--panel:#1f252a;--hottext:#ff7a58}}
